@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Unicornio Paracaidista: Tablas de Multiplicar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #60a5fa 0%, #bae6fd 50%, #fef9c3 100%);
+      touch-action: manipulation;
+    }
+    #app {
+      width: 100%;
+      max-width: 28rem; /* max-w-md */
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(30, 58, 138, 0.25);
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 42%, #e0f2fe 78%, #fef3c7 100%);
+    }
+    .btn-press {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-press:active {
+      transform: translateY(2px) scale(0.97);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+    @keyframes fanSpin {
+      0% { transform: scaleX(1) rotate(0deg); }
+      50% { transform: scaleX(0.85) rotate(180deg); }
+      100% { transform: scaleX(1) rotate(360deg); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes windRise {
+      0% { transform: translateY(0) scaleX(1); opacity: 0.9; }
+      100% { transform: translateY(-220px) scaleX(1.3); opacity: 0; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(720deg); opacity: 0; }
+    }
+    .cloud-drift { animation: floatSlow 6s ease-in-out infinite; }
+    .unicorn-sway { animation: sway 2.8s ease-in-out infinite; transform-origin: 50% 10%; }
+    @keyframes victoryDance {
+      0%, 100% { transform: rotate(0deg) translateY(0) scale(1); }
+      15% { transform: rotate(-18deg) translateY(-10px) scale(1.12); }
+      30% { transform: rotate(18deg) translateY(-16px) scale(1.15); }
+      45% { transform: rotate(-15deg) translateY(-6px) scale(1.1); }
+      60% { transform: rotate(15deg) translateY(-18px) scale(1.18); }
+      75% { transform: rotate(-10deg) translateY(-4px) scale(1.08); }
+      90% { transform: rotate(10deg) translateY(-12px) scale(1.12); }
+    }
+    .unicorn-dance { animation: victoryDance 3.2s ease-in-out !important; }
+    @keyframes trophyBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.18) rotate(-8deg); }
+      50% { transform: scale(1.08) rotate(8deg); }
+      75% { transform: scale(1.2) rotate(-5deg); }
+    }
+    .trophy-bounce { animation: trophyBounce 1.1s ease-in-out infinite; }
+    .fan-spinning { animation: fanSpin 0.22s linear infinite; }
+    .shake-card { animation: shake 0.35s ease; }
+    .pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .wind-streak {
+      position: absolute;
+      width: 6px;
+      height: 36px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(186,230,253,0));
+      pointer-events: none;
+      animation: windRise 0.55s ease-out forwards;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 40;
+      animation: confettiFall 1.8s ease-in forwards;
+    }
+    @keyframes flyRight {
+      0% { transform: translateX(-80px) translateY(0px) rotate(0deg); opacity: 0.95; }
+      25% { transform: translateX(120px) translateY(-14px) rotate(8deg); }
+      50% { transform: translateX(260px) translateY(10px) rotate(-6deg); }
+      75% { transform: translateX(400px) translateY(-12px) rotate(10deg); }
+      100% { transform: translateX(540px) translateY(4px) rotate(0deg); opacity: 0.95; }
+    }
+    @keyframes flyLeft {
+      0% { transform: translateX(520px) translateY(0px) scaleX(-1); opacity: 0.95; }
+      33% { transform: translateX(300px) translateY(14px) scaleX(-1) rotate(8deg); }
+      66% { transform: translateX(120px) translateY(-12px) scaleX(-1) rotate(-8deg); }
+      100% { transform: translateX(-90px) translateY(2px) scaleX(-1); opacity: 0.95; }
+    }
+    .distraction-item {
+      position: absolute;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 15;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.18));
+      user-select: none;
+    }
+    .scroll-clean::-webkit-scrollbar { width: 4px; }
+    .scroll-clean::-webkit-scrollbar-thumb { background: rgba(59,130,246,0.3); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== PANTALLA DE INICIO ==================== -->
+    <section id="screen-home" class="relative z-20 flex flex-col gap-2.5 p-3.5 h-full overflow-y-auto scroll-clean">
+      <!-- Barra superior de portada -->
+      <div class="flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1 bg-amber-100/95 border border-amber-300 px-2.5 py-1 rounded-full shadow-sm">
+            <span class="text-sm">🪙</span>
+            <span id="home-coins" class="text-sm font-bold text-amber-800">0</span>
+          </div>
+          <button id="btn-open-shop" type="button"
+            class="btn-press flex items-center gap-1 bg-gradient-to-r from-pink-500 to-purple-500 text-white px-3 py-1 rounded-full shadow text-sm font-bold">
+            <span>🛍️</span>
+            <span>Tienda</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-sound-home" type="button" title="Sonido"
+            class="btn-press w-9 h-9 rounded-full bg-white/85 shadow flex items-center justify-center text-lg border border-indigo-100">
+            🔊
+          </button>
+          <button id="btn-fullscreen-home" type="button" title="Pantalla completa"
+            class="btn-press w-9 h-9 rounded-full bg-white/85 shadow flex items-center justify-center text-base font-bold text-indigo-700 border border-indigo-100">
+            ⛶
+          </button>
+        </div>
+      </div>
+
+      <!-- Título -->
+      <div class="text-center shrink-0 -mt-1">
+        <h1 class="text-3xl font-bold text-white drop-shadow-[0_2px_0_rgba(67,56,202,0.55)] leading-tight">
+          Unicornio Paracaidista
+        </h1>
+        <p class="text-sm font-semibold text-indigo-900/80">
+          ¡Acierta para subir, evoluciona y esquiva los cactus!
+        </p>
+      </div>
+
+      <!-- Nombre y perfil de quien juega -->
+      <div class="bg-white/90 rounded-2xl p-2.5 shadow-md shrink-0">
+        <label for="player-name" class="block text-sm font-bold text-indigo-700 mb-1">
+          ✨ ¿Cómo te llamas? <span class="text-[11px] font-semibold text-purple-500">(cada nombre tiene su perfil y monedas)</span>
+        </label>
+        <div class="flex gap-1.5">
+          <input id="player-name" type="text" maxlength="14" placeholder="Escribe tu nombre..."
+            class="flex-1 px-3 py-2 rounded-xl border-2 border-indigo-200 focus:border-pink-400 focus:outline-none text-base font-bold text-indigo-900 bg-indigo-50/50" />
+        </div>
+        <div class="flex items-center gap-1.5 mt-2">
+          <span class="text-xs font-bold text-indigo-700">Soy:</span>
+          <button id="btn-gender-girl" type="button" class="btn-press flex-1 py-1 rounded-xl border-2 text-xs font-bold">👧 Chica</button>
+          <button id="btn-gender-boy" type="button" class="btn-press flex-1 py-1 rounded-xl border-2 text-xs font-bold">👦 Chico</button>
+        </div>
+        <div id="profiles-bar" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+      </div>
+
+      <!-- Selector de Modo (8 años / 10 años) -->
+      <div class="bg-white/90 rounded-2xl p-2.5 shadow-md shrink-0">
+        <div class="text-sm font-bold text-indigo-700 mb-1.5">🎮 Modo de juego</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-mode-normal" type="button"
+            class="btn-press rounded-xl p-2 border-2 text-left transition-all bg-gradient-to-br from-pink-100 to-purple-100 border-pink-500 shadow-sm">
+            <div class="text-base font-bold text-purple-900">Normal</div>
+            <div class="text-xs font-semibold text-purple-700">8 años · Tablas 1–10</div>
+          </button>
+          <button id="btn-mode-hard" type="button"
+            class="btn-press rounded-xl p-2 border-2 text-left transition-all bg-white border-indigo-100">
+            <div class="text-base font-bold text-indigo-900">Difícil 🔥</div>
+            <div class="text-xs font-semibold text-indigo-600">10 años · Huecos y +</div>
+          </button>
+        </div>
+        <p id="mode-desc" class="text-xs text-indigo-800/80 mt-1.5 leading-snug">
+          Elige las tablas que quieras practicar. ¡En cada nivel habrá más opciones!
+        </p>
+      </div>
+
+      <!-- Selector de Tablas (solo en Normal) -->
+      <div id="tables-panel" class="bg-white/90 rounded-2xl p-2.5 shadow-md shrink-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-sm font-bold text-indigo-700">🔢 ¿Qué tablas practicas?</span>
+          <button id="btn-tables-all" type="button"
+            class="btn-press text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
+            Todas
+          </button>
+        </div>
+        <div id="tables-grid" class="grid grid-cols-5 gap-1.5"></div>
+      </div>
+
+      <!-- Velocidad inicial -->
+      <div class="bg-white/90 rounded-2xl p-2.5 shadow-md shrink-0">
+        <div class="text-sm font-bold text-indigo-700 mb-1.5">🪂 Velocidad de caída</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-speed-slow" type="button" class="btn-press py-1.5 rounded-xl border-2 text-sm font-bold leading-tight">
+            🐢 Suave<div class="text-[10px] font-semibold opacity-80">×0.7 🪙</div>
+          </button>
+          <button id="btn-speed-normal" type="button" class="btn-press py-1.5 rounded-xl border-2 text-sm font-bold leading-tight">
+            🦄 Normal<div class="text-[10px] font-semibold opacity-80">×1.0 🪙</div>
+          </button>
+          <button id="btn-speed-fast" type="button" class="btn-press py-1.5 rounded-xl border-2 text-sm font-bold leading-tight">
+            🚀 Rápido<div class="text-[10px] font-semibold opacity-80">×1.5 🪙</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Botón Jugar -->
+      <button id="btn-start" type="button"
+        class="btn-press shrink-0 w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white text-2xl font-bold shadow-[0_5px_0_rgba(76,29,149,0.5)]">
+        ¡A JUGAR! ✨
+      </button>
+
+      <!-- Tabla de Mejores Récords Top 5 -->
+      <div class="bg-white/90 rounded-2xl p-2.5 shadow-md shrink-0 mb-2">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-sm font-bold text-amber-600">🏆 Mejores Récords (Top 5)</span>
+          <span class="text-xs font-semibold text-indigo-400">Pts · Coronas · Nv</span>
+        </div>
+        <div id="records-list" class="flex flex-col gap-1 text-sm"></div>
+      </div>
+      <!-- Créditos y licencia libre -->
+      <p class="shrink-0 text-center text-[10px] leading-snug text-indigo-900/70 px-2 pb-2 -mt-0.5">
+        Creado por <b>Francisco J. Aragón Artacho</b> con <b>Gemini</b> · Software libre bajo licencia
+        <b>GNU GPL v3.0</b> (libre para usar, compartir y mejorar).
+      </p>
+    </section>
+
+    <!-- ==================== PANTALLA DE JUEGO ==================== -->
+    <section id="screen-game" class="hidden relative z-20 flex flex-col h-full w-full overflow-hidden">
+      <!-- Cabecera de marcador -->
+      <header class="shrink-0 z-30 flex items-center justify-between px-2.5 pt-2 pb-1 bg-white/60 backdrop-blur-sm border-b border-white/60">
+        <button id="btn-back" type="button"
+          class="btn-press w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-sm font-bold text-indigo-700">
+          ←
+        </button>
+        <div class="flex items-center gap-1.5 flex-wrap justify-center">
+          <div class="bg-white/90 rounded-full px-2 py-0.5 shadow-sm text-xs font-bold text-indigo-800">
+            ⭐ <span id="hud-score">0</span>
+          </div>
+          <div class="bg-rose-100 rounded-full px-2 py-0.5 shadow-sm text-xs font-bold text-rose-700">
+            <span id="hud-lives">❤️❤️❤️</span>
+          </div>
+          <div class="bg-amber-100 rounded-full px-2 py-0.5 shadow-sm text-xs font-bold text-amber-700">
+            👑 <span id="hud-crowns">0</span>
+          </div>
+          <div class="bg-purple-100 rounded-full px-2 py-0.5 shadow-sm text-xs font-bold text-purple-800">
+            Nv.<span id="hud-level">1</span>
+          </div>
+          <div class="bg-pink-100 rounded-full px-2 py-0.5 shadow-sm text-xs font-bold text-pink-700">
+            🔥 <span id="hud-streak">0</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="btn-sound-game" type="button" title="Sonido"
+            class="btn-press w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-sm">
+            🔊
+          </button>
+          <button id="btn-fullscreen-game" type="button" title="Pantalla completa"
+            class="btn-press w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-sm font-bold text-indigo-700">
+            ⛶
+          </button>
+        </div>
+      </header>
+
+      <!-- Escenario del cielo -->
+      <div id="sky-arena" class="relative flex-1 w-full overflow-hidden">
+        <!-- Sol, arcoíris y montañas de fondo -->
+        <div class="absolute top-6 right-5 w-16 h-16 rounded-full bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-300 shadow-[0_0_35px_rgba(253,224,71,0.85)] opacity-90 pointer-events-none"></div>
+        <div class="absolute -bottom-10 left-1/2 -translate-x-1/2 w-[140%] h-44 rounded-t-[100%] bg-gradient-to-t from-emerald-500/30 via-teal-300/20 to-transparent pointer-events-none"></div>
+        <div class="absolute -bottom-14 left-1/4 -translate-x-1/2 w-[90%] h-36 rounded-t-[100%] bg-gradient-to-t from-amber-500/25 via-yellow-200/20 to-transparent pointer-events-none"></div>
+        <div class="absolute top-14 left-1/2 -translate-x-1/2 w-72 h-36 rounded-t-full border-t-[10px] border-x-[10px] border-pink-300/25 pointer-events-none"></div>
+        <div class="absolute top-16 left-1/2 -translate-x-1/2 w-64 h-32 rounded-t-full border-t-[8px] border-x-[8px] border-yellow-200/25 pointer-events-none"></div>
+        <div class="absolute top-18 left-1/2 -translate-x-1/2 w-56 h-28 rounded-t-full border-t-[6px] border-x-[6px] border-sky-200/25 pointer-events-none"></div>
+
+        <!-- Nubes decorativas -->
+        <div class="cloud-drift absolute top-6 left-4 opacity-85 pointer-events-none">
+          <div class="w-16 h-6 bg-white rounded-full relative shadow-sm">
+            <div class="w-8 h-8 bg-white rounded-full absolute -top-4 left-2"></div>
+            <div class="w-6 h-6 bg-white rounded-full absolute -top-3 right-2"></div>
+          </div>
+        </div>
+        <div class="cloud-drift absolute top-20 right-3 opacity-70 pointer-events-none" style="animation-delay:-2s;">
+          <div class="w-14 h-5 bg-white rounded-full relative shadow-sm">
+            <div class="w-7 h-7 bg-white rounded-full absolute -top-3 left-2"></div>
+          </div>
+        </div>
+
+        <!-- META: Nube Dorada -->
+        <div id="goal-zone" class="absolute top-1 left-0 right-0 flex flex-col items-center pointer-events-none z-10">
+          <div class="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 border-2 border-amber-500 rounded-full px-3 py-0.5 shadow flex items-center gap-1">
+            <span class="text-xs">🌈</span>
+            <span class="text-[10px] font-bold text-amber-900 uppercase tracking-wide">Meta Nube Dorada · +1 Nivel · +1❤️</span>
+            <span class="text-xs">👑</span>
+          </div>
+        </div>
+
+        <!-- Aviso flotante de premio / subida de nivel -->
+        <div id="floating-banner" class="hidden absolute top-10 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+          <div id="floating-banner-text" class="pop-in bg-gradient-to-r from-yellow-300 to-amber-400 text-amber-950 font-bold text-sm px-4 py-1.5 rounded-full shadow-lg border-2 border-white whitespace-nowrap">
+            ¡Nivel 2!
+          </div>
+        </div>
+
+        <!-- Contenedor de cosas para distraerse -->
+        <div id="distraction-container" class="absolute inset-0 pointer-events-none z-15 overflow-hidden"></div>
+
+        <!-- Contenedor de ráfagas de aire -->
+        <div id="wind-container" class="absolute inset-0 pointer-events-none z-10"></div>
+
+        <!-- Contenedor de confeti -->
+        <div id="confetti-container" class="absolute inset-0 pointer-events-none z-30"></div>
+
+        <!-- Unicornio con paracaídas (posición controlada por JS) -->
+        <div id="unicorn-wrap" class="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none" style="top: 38%; width: 96px; height: 112px;">
+          <div id="unicorn-sway" class="unicorn-sway w-full h-full flex items-center justify-center">
+            <!-- SVG dinámico según el nivel -->
+          </div>
+        </div>
+
+        <!-- Indicador de peligro cerca de cactus -->
+        <div id="danger-flash" class="hidden absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-red-500/35 to-transparent pointer-events-none z-10"></div>
+
+        <!-- Suelo con muchos cactus y ventilador -->
+        <div class="absolute bottom-0 inset-x-0 h-16 z-20 pointer-events-none flex items-end justify-between px-0.5 bg-gradient-to-t from-amber-300 via-amber-200 to-transparent">
+          <!-- Fila densa de cactus izquierda (cambia por nivel) -->
+          <div id="cactus-left" class="flex items-end -space-x-2 mb-0.5"></div>
+
+          <!-- Ventilador realista central (detrás de algunos cactus bajos) -->
+          <div class="flex flex-col items-center -mb-0.5 z-10">
+            <div class="relative w-16 h-12 flex items-center justify-center drop-shadow-md">
+              <svg viewBox="0 0 80 60" class="w-16 h-12 overflow-visible">
+                <!-- Rejilla / carcasa trasera -->
+                <ellipse cx="40" cy="24" rx="28" ry="12" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+                <ellipse cx="40" cy="24" rx="23" ry="9" fill="#1e293b"/>
+                <!-- Aspas giratorias -->
+                <g id="fan-blades" style="transform-origin: 40px 24px;">
+                  <ellipse cx="40" cy="24" rx="21" ry="4.5" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+                  <ellipse cx="40" cy="24" rx="21" ry="4.5" fill="#7dd3fc" stroke="#0284c7" stroke-width="1" transform="rotate(60 40 24)"/>
+                  <ellipse cx="40" cy="24" rx="21" ry="4.5" fill="#38bdf8" stroke="#0284c7" stroke-width="1" transform="rotate(120 40 24)"/>
+                  <circle cx="40" cy="24" r="5" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+                </g>
+                <!-- Aro de rejilla frontal -->
+                <ellipse cx="40" cy="24" rx="28" ry="12" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <!-- Soporte / cuello -->
+                <rect x="35" y="34" width="10" height="14" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+                <!-- Base con botones -->
+                <path d="M16 48 Q40 42 64 48 L66 56 L14 56 Z" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                <circle cx="30" cy="52" r="2.2" fill="#22c55e"/>
+                <circle cx="40" cy="52" r="2.2" fill="#facc15"/>
+                <circle cx="50" cy="52" r="2.2" fill="#ef4444"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Fila densa de cactus derecha (cambia por nivel) -->
+          <div id="cactus-right" class="flex items-end -space-x-2 mb-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de pregunta (SIEMPRE fuera del cielo para que el unicornio no la tape) -->
+      <div id="question-card" class="shrink-0 z-30 mx-2.5 mt-0 mb-1.5 bg-white/95 rounded-2xl p-2 shadow-md border-2 border-indigo-100 flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <span id="question-badge" class="text-[10px] font-bold uppercase tracking-wide text-purple-600">
+            Pregunta
+          </span>
+          <div id="question-text" class="text-2xl font-bold text-indigo-900 leading-none">
+            3 × 4 = ?
+          </div>
+        </div>
+        <div id="hero-badge" class="text-right">
+          <div id="hero-name" class="text-[11px] font-bold text-pink-600 leading-tight">Unicornio Clásico</div>
+          <div class="text-[10px] font-semibold text-indigo-400">Meta: Nube Dorada</div>
+        </div>
+      </div>
+
+      <!-- Panel inferior de respuestas -->
+      <div class="shrink-0 z-30 bg-white/95 border-t-2 border-indigo-100 p-2.5 shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
+        <!-- Opción múltiple progresiva según nivel -->
+        <div id="mcq-panel" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL FIN DE PARTIDA ==================== -->
+    <div id="modal-gameover" class="hidden fixed inset-0 z-50 bg-indigo-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 w-full max-w-xs text-center shadow-2xl border-4 border-pink-200 pop-in">
+        <div class="flex flex-col items-center justify-center mb-1">
+          <div id="go-unicorn-big" class="w-40 h-44 flex items-center justify-center -my-2"></div>
+          <div id="go-hero-stage" class="text-xs font-bold text-purple-700 bg-purple-100 rounded-full px-3 py-0.5 mb-1"></div>
+        </div>
+        <h2 class="text-2xl font-bold text-indigo-900">¡Ay, los cactus!</h2>
+        <p id="go-player" class="text-sm font-bold text-pink-600 mb-3"></p>
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <div class="bg-indigo-50 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-indigo-400">Puntos</div>
+            <div id="go-score" class="text-lg font-bold text-indigo-900">0</div>
+          </div>
+          <div class="bg-amber-50 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-amber-500">Coronas</div>
+            <div id="go-crowns" class="text-lg font-bold text-amber-700">0</div>
+          </div>
+          <div class="bg-purple-50 rounded-xl p-2">
+            <div class="text-[10px] font-bold text-purple-500">Nivel</div>
+            <div id="go-level" class="text-lg font-bold text-purple-800">1</div>
+          </div>
+        </div>
+        <p id="go-record-msg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-100 rounded-xl py-1.5 px-2 mb-3">
+          🏆 ¡Nuevo récord en el Top 5!
+        </p>
+        <div id="go-errors-box" class="hidden text-left bg-rose-50 border border-rose-200 rounded-xl p-2 mb-3 max-h-32 overflow-y-auto scroll-clean">
+          <div class="text-[11px] font-bold text-rose-700 mb-1">❌ Repaso de tus errores (<span id="go-errors-count">0</span>):</div>
+          <ul id="go-errors-list" class="text-[11px] text-rose-900 space-y-0.5"></ul>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button id="btn-retry" type="button"
+            class="btn-press w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold text-lg shadow-[0_4px_0_#6b21a8]">
+            ¡Otra vez! 🔄
+          </button>
+          <button id="btn-shop-from-go" type="button"
+            class="btn-press w-full py-2 rounded-2xl bg-amber-100 text-amber-900 border border-amber-300 font-bold text-sm">
+            🛍️ Ir a la Tienda (tienes <span id="go-total-coins">0</span> 🪙)
+          </button>
+          <button id="btn-home" type="button"
+            class="btn-press w-full py-2 rounded-2xl bg-indigo-100 text-indigo-800 font-bold text-sm">
+            Volver a la portada
+          </button>
+        </div>
+      </div>
+    </div>
+
+        <!-- ==================== MODAL TIENDA / VESTIDOR ==================== -->
+    <div id="modal-shop" class="hidden fixed inset-0 z-50 bg-indigo-950/65 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="bg-white rounded-3xl p-4 w-full max-w-sm max-h-[90dvh] flex flex-col shadow-2xl border-4 border-amber-200 pop-in">
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <div>
+            <h2 class="text-xl font-bold text-indigo-900 leading-tight">🛍️ Tienda Mágica</h2>
+            <p class="text-[11px] font-semibold text-indigo-500">¡Combina hasta 4 complementos a la vez (la música no cuenta)!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="bg-amber-100 border border-amber-300 rounded-full px-2.5 py-1 text-xs font-bold text-amber-800">
+              🪙 <span id="shop-coins">0</span>
+            </div>
+            <button id="btn-close-shop" type="button"
+              class="btn-press w-8 h-8 rounded-full bg-indigo-100 text-indigo-800 font-bold text-sm flex items-center justify-center">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista previa -->
+        <div class="flex flex-col items-center bg-gradient-to-b from-sky-200 to-sky-50 rounded-2xl py-1 mb-2.5 shrink-0 border border-sky-200">
+          <div id="shop-preview" class="w-28 h-32 flex items-center justify-center"></div>
+          <div id="shop-preview-name" class="text-xs font-bold text-indigo-800 -mt-1 mb-1">Unicornio</div>
+        </div>
+
+        <!-- Pestañas -->
+        <div class="grid grid-cols-2 gap-1.5 mb-2 shrink-0">
+          <button id="tab-chars" type="button" class="btn-press py-1.5 rounded-xl font-bold text-xs bg-purple-600 text-white">
+            🐾 Personajes
+          </button>
+          <button id="tab-acc" type="button" class="btn-press py-1.5 rounded-xl font-bold text-xs bg-indigo-100 text-indigo-800">
+            🎀 Complementos
+          </button>
+        </div>
+
+        <!-- Lista desplazable -->
+        <div id="shop-items" class="grid grid-cols-2 gap-2 overflow-y-auto scroll-clean pr-1 pb-1"></div>
+      </div>
+    </div>
+
+        <!-- ==================== MODAL GRAN VICTORIA ==================== -->
+    <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-amber-500/95 via-pink-500/95 to-purple-700/95 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white/95 rounded-3xl p-5 w-full max-w-sm text-center shadow-2xl border-4 border-yellow-300 pop-in">
+        <div class="trophy-bounce text-7xl leading-none mb-2">🏆</div>
+        <h2 class="text-2xl font-bold text-purple-900 leading-tight mb-1">¡INCREÍBLE!</h2>
+        <p id="victory-player" class="text-sm font-bold text-pink-600 mb-2"></p>
+        <div id="victory-char" class="w-32 h-36 mx-auto flex items-center justify-center unicorn-dance"></div>
+        <p class="text-xs font-bold text-indigo-800 bg-amber-100 border border-amber-300 rounded-2xl p-2.5 mb-3">
+          ¡Has derrotado al Rey Monstruo! Ahora entras en el <span class="text-purple-700">Nivel Extra</span>.
+        </p>
+        <button id="btn-start-extra" type="button"
+          class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white font-bold text-lg shadow-[0_4px_0_#0f766e]">
+          ¡Ir al Nivel Extra! ÷ × 🚀
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL FASE DE EL MONSTRUO ==================== -->
+    <div id="modal-boss" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-purple-950/95 via-indigo-950/95 to-rose-950/95 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="bg-slate-900/95 rounded-3xl p-4 w-full max-w-sm flex flex-col items-center text-center shadow-2xl border-4 border-rose-500/80 pop-in">
+        <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300 bg-rose-900/80 px-3 py-0.5 rounded-full border border-rose-400/50 mb-1">
+          ⚔️ ¡Jefe Final · Fase del Monstruo! ⚔️
+        </div>
+        <h2 id="boss-name" class="text-xl font-bold text-white leading-tight mb-1">Slime Matemático</h2>
+
+        <!-- Barra de vida del monstruo -->
+        <div class="w-full max-w-[240px] bg-slate-800 rounded-full h-3.5 overflow-hidden border border-slate-600 mb-2">
+          <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%;"></div>
+        </div>
+        <div class="flex items-center justify-between w-full max-w-[240px] text-[11px] font-bold mb-2">
+          <span class="text-rose-300">Vida jefe: <span id="boss-hp-text">3/3</span></span>
+          <span class="text-pink-300">Tus vidas: <span id="boss-player-lives">❤️❤️❤️</span></span>
+        </div>
+
+        <!-- Avatar del monstruo -->
+        <div id="boss-avatar" class="text-7xl leading-none my-1 drop-shadow-[0_0_16px_rgba(244,63,94,0.65)] transition-transform duration-150">
+          👾
+        </div>
+
+        <!-- Barra de tiempo -->
+        <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden border border-slate-600 mt-1">
+          <div id="boss-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-100" style="width: 100%;"></div>
+        </div>
+        <div class="text-xs font-bold text-amber-200 mt-0.5 mb-2">
+          ⏱️ Tiempo: <span id="boss-timer-text">12</span>s
+        </div>
+
+        <!-- Pregunta del monstruo -->
+        <div class="w-full bg-indigo-950/90 border-2 border-indigo-400/60 rounded-2xl py-2 px-3 mb-2">
+          <div id="boss-question" class="text-3xl font-bold text-white tracking-wide">7 × 8 = ?</div>
+        </div>
+
+        <!-- Input de teclado -->
+        <div class="w-full flex items-center gap-2 mb-2">
+          <input id="boss-input" type="text" readonly inputmode="none" autocomplete="off" placeholder="Respuesta..."
+            class="flex-1 min-w-0 w-0 text-center text-xl font-bold py-2 px-2 rounded-xl bg-white text-indigo-950 border-2 border-amber-400 focus:outline-none pointer-events-none select-none" />
+          <button id="boss-submit-btn" type="button"
+            class="btn-press shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg shadow">
+            OK
+          </button>
+        </div>
+
+        <!-- Teclado numérico táctil -->
+        <div id="boss-keypad" class="grid grid-cols-3 gap-1.5 w-full">
+          <button type="button" data-key="1" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">1</button>
+          <button type="button" data-key="2" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">2</button>
+          <button type="button" data-key="3" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">3</button>
+          <button type="button" data-key="4" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">4</button>
+          <button type="button" data-key="5" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">5</button>
+          <button type="button" data-key="6" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">6</button>
+          <button type="button" data-key="7" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">7</button>
+          <button type="button" data-key="8" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">8</button>
+          <button type="button" data-key="9" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">9</button>
+          <button type="button" data-key="del" class="btn-press py-3.5 rounded-xl bg-rose-700 text-white font-bold text-xl border border-rose-500">⌫</button>
+          <button type="button" data-key="0" class="btn-press py-3.5 rounded-xl bg-slate-700 text-white font-bold text-2xl border border-slate-600">0</button>
+          <button type="button" data-key="ok" class="btn-press py-3.5 rounded-xl bg-emerald-600 text-white font-bold text-xl border border-emerald-400">✓</button>
+        </div>
+        <div id="boss-feedback" class="text-xs font-bold text-amber-300 mt-2 h-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ---------- Storage seguro ----------
+      const STORAGE_RECORDS = 'unicornio_paracaidista_records_v2';
+      const STORAGE_NAME = 'unicornio_paracaidista_name_v2';
+      const STORAGE_COINS = 'unicornio_paracaidista_coins_v1';
+      const STORAGE_UNLOCKED_CHARS = 'unicornio_paracaidista_chars_v1';
+      const STORAGE_UNLOCKED_ACC = 'unicornio_paracaidista_acc_v1';
+      const STORAGE_EQUIP_CHAR = 'unicornio_paracaidista_equip_char_v1';
+      const STORAGE_EQUIP_ACC_LIST = 'unicornio_paracaidista_equip_acc_list_v2';
+      const STORAGE_PROFILES = 'unicornio_paracaidista_profiles_v1';
+
+      function normalizeProfileKey(name) {
+        return (name || 'Unicornio').trim().toLowerCase().replace(/\s+/g, '_');
+      }
+
+      function loadAllProfiles() {
+        return safeGet(STORAGE_PROFILES, {});
+      }
+
+      function saveCurrentProfile() {
+        const key = normalizeProfileKey(state.playerName);
+        const profiles = loadAllProfiles();
+        profiles[key] = {
+          name: (state.playerName || 'Unicornio').trim() || 'Unicornio',
+          coins: state.totalCoins,
+          unlockedChars: Array.from(state.unlockedChars),
+          unlockedAcc: Array.from(state.unlockedAcc),
+          equippedChar: state.equippedChar,
+          equippedAcc: Array.from(state.equippedAcc),
+          gender: state.gender || 'girl'
+        };
+        safeSet(STORAGE_PROFILES, profiles);
+      }
+
+      function loadProfile(name) {
+        const cleanName = (name || 'Unicornio').trim() || 'Unicornio';
+        const key = normalizeProfileKey(cleanName);
+        const profiles = loadAllProfiles();
+        state.playerName = cleanName;
+        safeSet(STORAGE_NAME, cleanName);
+
+        if (profiles[key]) {
+          const p = profiles[key];
+          state.totalCoins = typeof p.coins === 'number' ? p.coins : 0;
+          state.unlockedChars = new Set(Array.isArray(p.unlockedChars) && p.unlockedChars.length ? p.unlockedChars : ['unicorn']);
+          state.unlockedAcc = new Set(Array.isArray(p.unlockedAcc) ? p.unlockedAcc : ['none']);
+          state.equippedChar = p.equippedChar || 'unicorn';
+          state.equippedAcc = new Set(Array.isArray(p.equippedAcc) ? p.equippedAcc : []);
+          state.gender = p.gender || 'girl';
+        } else {
+          // Nuevo perfil independiente
+          state.totalCoins = 0;
+          state.unlockedChars = new Set(['unicorn']);
+          state.unlockedAcc = new Set(['none']);
+          state.equippedChar = 'unicorn';
+          state.equippedAcc = new Set();
+          state.gender = state.gender || 'girl';
+          saveCurrentProfile();
+        }
+        updateCoinDisplays();
+        renderGender();
+      }
+
+      const CHARACTERS = [
+        { id: 'unicorn', name: 'Unicornio', emoji: '🦄', price: 0,    perk: 'Equilibrado' },
+        { id: 'cat',     name: 'Gatito',    emoji: '🐱', price: 350,  perk: 'Caída ágil -8%' },
+        { id: 'dog',     name: 'Perrito',   emoji: '🐶', price: 600,  perk: '+2 pts/acierto' },
+        { id: 'bunny',   name: 'Conejito',  emoji: '🐰', price: 850,  perk: 'Sube +20% más' },
+        { id: 'donkey',  name: 'Burrito',   emoji: '🫏', price: 1100, perk: '+1 vida inicial' },
+        { id: 'panda',   name: 'Panda',     emoji: '🐼', price: 1450, perk: 'Caída lenta -14%' },
+        { id: 'fox',     name: 'Zorrito',   emoji: '🦊', price: 1850, perk: '+3 pts/acierto' },
+        { id: 'bear',    name: 'Osito',     emoji: '🐻', price: 2300, perk: '+1 vida máx.' },
+        { id: 'penguin', name: 'Pingüino',  emoji: '🐧', price: 2900, perk: 'Caída suave -18%' },
+        { id: 'dragon',  name: 'Dragón',    emoji: '🐉', price: 3800, perk: 'Sube +30% más' },
+        { id: 'lion',    name: 'Leoncito',  emoji: '🦁', price: 4200, perk: '+4 pts/acierto' },
+        { id: 'koala',   name: 'Koala',     emoji: '🐨', price: 4600, perk: 'Caída zen -22%' },
+        { id: 'frog',    name: 'Ranita',    emoji: '🐸', price: 5000, perk: 'Salto +35%' },
+        { id: 'owl',     name: 'Buhito',    emoji: '🦉', price: 5600, perk: '+2s vs Monstruo' },
+        { id: 'alien',   name: 'Alien',     emoji: '👽', price: 6500, perk: 'Sube +25% · +3pts' },
+        { id: 'robot',   name: 'Robot',     emoji: '🤖', price: 1300, perk: '+3 pts/acierto' },
+        { id: 'shark',   name: 'Tiburón',   emoji: '🦈', price: 2100, perk: 'Sube +18% más' },
+        { id: 'trex',    name: 'T-Rex',     emoji: '🦖', price: 2700, perk: '+4 pts/acierto' },
+        { id: 'astro',   name: 'Astronauta',emoji: '👨‍🚀', price: 3400, perk: 'Caída -16%' },
+        { id: 'ninja',   name: 'Ninja',     emoji: '🥷', price: 4000, perk: 'Sube +22% · +2pts' }
+      ];
+
+      const ACCESSORIES = [
+        { id: 'sunglasses',    name: 'Gafas de sol',  emoji: '🕶️', price: 220,  perk: '+1 pt/acierto' },
+        { id: 'bow',           name: 'Lazo rosa',     emoji: '🎀', price: 320,  perk: 'Caída -5%' },
+        { id: 'scarf',         name: 'Bufanda',       emoji: '🧣', price: 450,  perk: 'Sube +6%' },
+        { id: 'flower',        name: 'Flor tropical', emoji: '🌺', price: 580,  perk: 'Caída -6%' },
+        { id: 'bowtie',        name: 'Pajarita',      emoji: '🎀', price: 720,  perk: '+2 pts/acierto' },
+        { id: 'hat',           name: 'Gorro mago',    emoji: '🧙', price: 950,  perk: '+1s vs Monstruo' },
+        { id: 'halo',          name: 'Aureola',       emoji: '😇', price: 1200, perk: 'Caída -8%' },
+        { id: 'crown',         name: 'Corona oro',    emoji: '👑', price: 1600, perk: '+3 pts/acierto' },
+        { id: 'wings',         name: 'Alas ángel',    emoji: '🪽', price: 2100, perk: 'Caída -12%' },
+        { id: 'cape_royal',    name: 'Capa real',     emoji: '🦸', price: 2700, perk: 'Sube +12%' },
+        { id: 'headphones',    name: 'Cascos DJ',     emoji: '🎧', price: 1100, perk: '+2 pts/acierto' },
+        { id: 'bandana',       name: 'Cinta ninja',   emoji: '🥷', price: 1400, perk: 'Sube +10%' },
+        { id: 'star_badge',    name: 'Estrella',      emoji: '⭐', price: 1800, perk: '+3 pts/acierto' },
+        { id: 'heart_glasses', name: 'Gafas corazón', emoji: '😍', price: 2200, perk: '+1 vida máx.' },
+        { id: 'rainbow_aura',  name: 'Aura arcoíris', emoji: '🌈', price: 3200, perk: '+4 pts · -6%' },
+        { id: 'speaker',       name: 'Altavoz DJ',    emoji: '🔊', price: 150,  perk: 'Música en cada nivel y jefe' },
+        { id: 'party_hat',     name: 'Gorro fiesta',  emoji: '🥳', price: 480,  perk: '+2 pts · Confeti extra' },
+        { id: 'glasses_3d',    name: 'Gafas 3D',      emoji: '🕶️', price: 900,  perk: 'Sube +8% · +1 pt' },
+        { id: 'jetpack',       name: 'Jetpack turbo', emoji: '🚀', price: 2500, perk: 'Sube +20% más' },
+        { id: 'cap',           name: 'Gorra pro',     emoji: '🧢', price: 300,  perk: '+1 pt/acierto' },
+        { id: 'pirate_patch',  name: 'Parche pirata', emoji: '🏴‍☠️', price: 520,  perk: '+2 pts/acierto' },
+        { id: 'sword',         name: 'Espada láser',  emoji: '⚔️', price: 1150, perk: 'Sube +12% más' },
+        { id: 'shield',        name: 'Escudo héroe',  emoji: '🛡️', price: 1750, perk: 'Caída -10%' },
+        { id: 'trophy_pet',    name: 'Trofeo oro',    emoji: '🏆', price: 2900, perk: '+4 pts/acierto' }
+      ];
+
+      function safeGet(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+      function safeSet(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      }
+
+      // ---------- Audio Web API ----------
+      let soundOn = true;
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+      function playTone(freq, dur = 0.12, type = 'sine', delay = 0, vol = 0.12) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      }
+      function sfxCorrect() {
+        playTone(523.25, 0.1, 'triangle', 0);
+        playTone(659.25, 0.12, 'triangle', 0.08);
+        playTone(783.99, 0.18, 'triangle', 0.16);
+      }
+      function sfxWrong() {
+        playTone(240, 0.15, 'sawtooth', 0, 0.08);
+        playTone(180, 0.2, 'sawtooth', 0.12, 0.08);
+        if (navigator.vibrate) {
+          try { navigator.vibrate([120, 60, 120]); } catch {}
+        }
+      }
+      function sfxLevelUp() {
+        const notes = [
+          [523.25, 0.00, 0.12], [659.25, 0.12, 0.12], [783.99, 0.24, 0.12],
+          [1046.5, 0.36, 0.20], [783.99, 0.56, 0.12], [1046.5, 0.68, 0.32]
+        ];
+        notes.forEach(([f, d, dur]) => playTone(f, dur, 'triangle', d, 0.16));
+      }
+      function triggerVictoryDance() {
+        unicornSway.classList.remove('unicorn-dance');
+        void unicornSway.offsetWidth;
+        unicornSway.classList.add('unicorn-dance');
+        setTimeout(() => unicornSway.classList.remove('unicorn-dance'), 3300);
+      }
+      function sfxGrandVictory() {
+        const melody = [
+          [523.25, 0.00, 0.14], [523.25, 0.15, 0.14], [523.25, 0.30, 0.14],
+          [659.25, 0.45, 0.28], [587.33, 0.75, 0.14], [659.25, 0.90, 0.14],
+          [783.99, 1.06, 0.36], [1046.5, 1.44, 0.55]
+        ];
+        melody.forEach(([f, d, dur]) => playTone(f, dur, 'triangle', d, 0.18));
+      }
+      function getPerks() {
+        const p = { fallMult: 1, boostMult: 1, scoreBonus: 0, extraLives: 0, extraMaxLives: 0, bossTimeBonus: 0 };
+        const c = state.equippedChar || 'unicorn';
+        if (c === 'cat') p.fallMult *= 0.92;
+        if (c === 'dog') p.scoreBonus += 2;
+        if (c === 'bunny') p.boostMult *= 1.20;
+        if (c === 'donkey') p.extraLives += 1;
+        if (c === 'panda') p.fallMult *= 0.86;
+        if (c === 'fox') p.scoreBonus += 3;
+        if (c === 'bear') p.extraMaxLives += 1;
+        if (c === 'penguin') p.fallMult *= 0.82;
+        if (c === 'dragon') p.boostMult *= 1.30;
+        if (c === 'lion') p.scoreBonus += 4;
+        if (c === 'koala') p.fallMult *= 0.78;
+        if (c === 'frog') p.boostMult *= 1.35;
+        if (c === 'owl') p.bossTimeBonus += 2;
+        if (c === 'alien') { p.boostMult *= 1.25; p.scoreBonus += 3; }
+        if (c === 'robot') p.scoreBonus += 3;
+        if (c === 'shark') p.boostMult *= 1.18;
+        if (c === 'trex') p.scoreBonus += 4;
+        if (c === 'astro') p.fallMult *= 0.84;
+        if (c === 'ninja') { p.boostMult *= 1.22; p.scoreBonus += 2; }
+
+        const acc = state.equippedAcc instanceof Set ? state.equippedAcc : new Set();
+        if (acc.has('sunglasses')) p.scoreBonus += 1;
+        if (acc.has('bow')) p.fallMult *= 0.95;
+        if (acc.has('scarf')) p.boostMult *= 1.06;
+        if (acc.has('flower')) p.fallMult *= 0.94;
+        if (acc.has('bowtie')) p.scoreBonus += 2;
+        if (acc.has('hat')) p.bossTimeBonus += 1;
+        if (acc.has('halo')) p.fallMult *= 0.92;
+        if (acc.has('crown')) p.scoreBonus += 3;
+        if (acc.has('wings')) p.fallMult *= 0.88;
+        if (acc.has('cape_royal')) p.boostMult *= 1.12;
+        if (acc.has('headphones')) p.scoreBonus += 2;
+        if (acc.has('bandana')) p.boostMult *= 1.10;
+        if (acc.has('star_badge')) p.scoreBonus += 3;
+        if (acc.has('heart_glasses')) p.extraMaxLives += 1;
+        if (acc.has('rainbow_aura')) { p.scoreBonus += 4; p.fallMult *= 0.94; }
+        if (acc.has('party_hat')) p.scoreBonus += 2;
+        if (acc.has('glasses_3d')) { p.boostMult *= 1.08; p.scoreBonus += 1; }
+        if (acc.has('jetpack')) p.boostMult *= 1.20;
+        if (acc.has('cap')) p.scoreBonus += 1;
+        if (acc.has('pirate_patch')) p.scoreBonus += 2;
+        if (acc.has('sword')) p.boostMult *= 1.12;
+        if (acc.has('shield')) p.fallMult *= 0.90;
+        if (acc.has('trophy_pet')) p.scoreBonus += 4;
+        return p;
+      }
+      function sfxLose() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        function playOrganNote(freq, start, dur, vol = 0.11, wave = 'sawtooth') {
+          const osc = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc2.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + start);
+          osc2.frequency.setValueAtTime(freq * 1.003, now + start); // ligero chorus de órgano
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(950, now + start);
+
+          gain.gain.setValueAtTime(0.0001, now + start);
+          gain.gain.linearRampToValueAtTime(vol, now + start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(vol * 0.7, now + start + dur * 0.65);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur + 0.06);
+
+          osc.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc2.start(now + start);
+          osc.stop(now + start + dur + 0.1);
+          osc2.stop(now + start + dur + 0.1);
+        }
+
+        // Marcha Fúnebre (Chopin - Op. 35) con armonía y bajo
+        const melody = [
+          [261.63, 0.00, 0.44], // C4
+          [261.63, 0.48, 0.30], // C4
+          [261.63, 0.81, 0.13], // C4
+          [261.63, 0.96, 0.44], // C4
+          [311.13, 1.44, 0.30], // Eb4
+          [293.66, 1.77, 0.13], // D4
+          [293.66, 1.92, 0.30], // D4
+          [261.63, 2.25, 0.13], // C4
+          [261.63, 2.40, 0.30], // C4
+          [246.94, 2.73, 0.13], // B3
+          [261.63, 2.88, 0.92]  // C4
+        ];
+        melody.forEach(([f, s, d]) => playOrganNote(f, s, d, 0.10, 'sawtooth'));
+
+        // Acordes graves de acompañamiento (Do menor -> Sol7 -> Do menor)
+        const bass = [
+          [130.81, 0.00, 0.92], // C3
+          [155.56, 0.00, 0.92], // Eb3
+          [130.81, 0.96, 0.92], // C3
+          [155.56, 0.96, 0.92], // Eb3
+          [123.47, 1.92, 0.92], // B2
+          [146.83, 1.92, 0.92], // D3
+          [130.81, 2.88, 1.05], // C3
+          [196.00, 2.88, 1.05]  // G3
+        ];
+        bass.forEach(([f, s, d]) => playOrganNote(f, s, d, 0.06, 'triangle'));
+      }
+
+
+      // ---------- Música suave por nivel y por monstruo (requiere Altavoz DJ) ----------
+      let musicTimer = null;
+      let musicStep = 0;
+      let currentMusicKey = '';
+
+      const LEVEL_MELODIES = [
+        [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23], // Nv 1: Do mayor tranquila
+        [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 392.00], // Nv 2: Re mayor atardecer
+        [329.63, 392.00, 493.88, 392.00, 349.23, 440.00, 523.25, 440.00], // Nv 3: Mi menor dulce
+        [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 293.66, 261.63], // Nv 4: La menor nocturna
+        [349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00], // Nv 5: Fa mayor aurora
+        [392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 440.00]  // Nv 6+: Sol mayor cósmica
+      ];
+
+      const BOSS_MELODIES = [
+        [196.00, 233.08, 261.63, 233.08, 174.61, 207.65, 233.08, 207.65], // Jefe 1: Slime
+        [164.81, 196.00, 246.94, 220.00, 196.00, 164.81, 146.83, 164.81], // Jefe 2: Pulpo
+        [146.83, 174.61, 220.00, 207.65, 196.00, 174.61, 146.83, 130.81], // Jefe 3: Dino
+        [130.81, 155.56, 196.00, 185.00, 174.61, 155.56, 146.83, 130.81], // Jefe 4: Dragón
+        [110.00, 130.81, 164.81, 155.56, 146.83, 130.81, 123.47, 110.00]  // Jefe 5+: Rey Monstruo
+      ];
+
+      function stopMusic() {
+        if (musicTimer) {
+          clearInterval(musicTimer);
+          musicTimer = null;
+        }
+        currentMusicKey = '';
+      }
+
+      const CHAR_MUSIC = {
+        unicorn: { notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46], tempo: 440, wave: 'sine', vol: 0.032 },
+        cat:     { notes: [440.00, 523.25, 659.25, 523.25, 493.88, 587.33, 659.25, 493.88], tempo: 390, wave: 'triangle', vol: 0.030 },
+        dog:     { notes: [392.00, 493.88, 587.33, 493.88, 392.00, 523.25, 659.25, 587.33], tempo: 350, wave: 'triangle', vol: 0.032 },
+        bunny:   { notes: [587.33, 739.99, 880.00, 739.99, 659.25, 783.99, 987.77, 783.99], tempo: 320, wave: 'sine', vol: 0.028 },
+        donkey:  { notes: [261.63, 329.63, 392.00, 329.63, 293.66, 392.00, 349.23, 329.63], tempo: 480, wave: 'triangle', vol: 0.034 },
+        robot:   { notes: [329.63, 329.63, 493.88, 493.88, 440.00, 392.00, 329.63, 261.63], tempo: 300, wave: 'square', vol: 0.018 },
+        panda:   { notes: [293.66, 329.63, 440.00, 493.88, 440.00, 329.63, 293.66, 220.00], tempo: 520, wave: 'sine', vol: 0.035 },
+        fox:     { notes: [349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00], tempo: 360, wave: 'triangle', vol: 0.030 },
+        shark:   { notes: [164.81, 174.61, 164.81, 174.61, 196.00, 174.61, 164.81, 146.83], tempo: 420, wave: 'sawtooth', vol: 0.020 },
+        bear:    { notes: [220.00, 261.63, 329.63, 261.63, 246.94, 293.66, 349.23, 293.66], tempo: 500, wave: 'triangle', vol: 0.034 },
+        trex:    { notes: [146.83, 196.00, 174.61, 220.00, 146.83, 196.00, 261.63, 220.00], tempo: 380, wave: 'sawtooth', vol: 0.020 },
+        penguin: { notes: [493.88, 587.33, 739.99, 587.33, 523.25, 659.25, 783.99, 659.25], tempo: 370, wave: 'sine', vol: 0.030 },
+        astro:   { notes: [261.63, 392.00, 493.88, 523.25, 659.25, 523.25, 493.88, 392.00], tempo: 510, wave: 'sine', vol: 0.032 },
+        dragon:  { notes: [246.94, 293.66, 369.99, 440.00, 392.00, 369.99, 293.66, 246.94], tempo: 330, wave: 'sawtooth', vol: 0.020 },
+        ninja:   { notes: [293.66, 349.23, 392.00, 440.00, 523.25, 440.00, 392.00, 349.23], tempo: 280, wave: 'triangle', vol: 0.028 },
+        lion:    { notes: [329.63, 392.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63], tempo: 400, wave: 'triangle', vol: 0.034 },
+        koala:   { notes: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 261.63, 220.00], tempo: 580, wave: 'sine', vol: 0.034 },
+        frog:    { notes: [392.00, 523.25, 392.00, 587.33, 392.00, 659.25, 587.33, 523.25], tempo: 310, wave: 'square', vol: 0.018 },
+        owl:     { notes: [220.00, 293.66, 329.63, 440.00, 392.00, 329.63, 293.66, 261.63], tempo: 490, wave: 'sine', vol: 0.034 },
+        alien:   { notes: [392.00, 554.37, 659.25, 783.99, 659.25, 554.37, 440.00, 349.23], tempo: 290, wave: 'square', vol: 0.016 }
+      };
+
+      function syncMusic() {
+        const hasSpeaker = state.equippedAcc instanceof Set && state.equippedAcc.has('speaker');
+        if (!soundOn || !state.running || !hasSpeaker) {
+          stopMusic();
+          return;
+        }
+        const charId = state.equippedChar || 'unicorn';
+        const key = state.bossActive ? `boss-${state.bossCount}-${charId}` : `char-${charId}`;
+        if (key === currentMusicKey) return;
+        stopMusic();
+        currentMusicKey = key;
+        musicStep = 0;
+
+        const charSpec = CHAR_MUSIC[charId] || CHAR_MUSIC.unicorn;
+        const melody = state.bossActive
+          ? BOSS_MELODIES[(Math.max(1, state.bossCount) - 1) % BOSS_MELODIES.length]
+          : charSpec.notes;
+        const tempoMs = state.bossActive ? 340 : charSpec.tempo;
+        const vol = state.bossActive ? 0.045 : charSpec.vol;
+        const wave = state.bossActive ? 'triangle' : charSpec.wave;
+
+        musicTimer = setInterval(() => {
+          if (!soundOn || !state.running || !(state.equippedAcc instanceof Set && state.equippedAcc.has('speaker'))) {
+            stopMusic();
+            return;
+          }
+          const freq = melody[musicStep % melody.length];
+          playTone(freq, tempoMs / 1000 * 0.85, wave, 0, vol);
+          musicStep++;
+        }, tempoMs);
+      }
+
+      // ---------- Estado ----------
+      const state = {
+        mode: 'normal', // 'normal' | 'hard'
+        selectedTables: new Set([1,2,3,4,5,6,7,8,9,10]),
+        speedKey: 'normal', // 'slow' | 'normal' | 'fast'
+        playerName: safeGet(STORAGE_NAME, ''),
+        gender: 'girl',
+        running: false,
+        score: 0,
+        lives: 3,
+        maxLives: 5,
+        crowns: 0,
+        level: 1,
+        streak: 0,
+        questionCount: 0,
+        unicornY: 36, // porcentaje dentro de sky-arena (top %)
+        boostRemaining: 0, // subida progresiva restante del ventilador
+        velocity: 0,
+        currentQ: null,
+        lastQuestionText: '',
+        missedQuestions: [],
+        allMistakes: [],
+        fanTimer: null,
+        distractionTimer: null,
+        lastTime: 0,
+        rafId: null,
+        totalCoins: safeGet(STORAGE_COINS, 0),
+        unlockedChars: new Set(safeGet(STORAGE_UNLOCKED_CHARS, ['unicorn'])),
+        unlockedAcc: new Set(safeGet(STORAGE_UNLOCKED_ACC, ['none'])),
+        equippedChar: safeGet(STORAGE_EQUIP_CHAR, 'unicorn'),
+        equippedAcc: new Set(safeGet(STORAGE_EQUIP_ACC_LIST, [])),
+        shopTab: 'chars',
+        nextBossScore: 500,
+        bossCount: 0,
+        bossActive: false,
+        bossHp: 0,
+        bossMaxHp: 0,
+        bossTimeMax: 12,
+        bossTimeLeft: 12,
+        bossTimerId: null,
+        bossAnswer: 0,
+        extraMode: false
+      };
+
+      const SPEED_MAP = {
+        slow: 3.6,
+        normal: 5.2,
+        fast: 7.2
+      };
+
+      const SPEED_COIN_MULT = {
+        slow: 0.7,
+        normal: 1.0,
+        fast: 1.5
+      };
+
+      function getHeroStages() {
+        const isBoy = state.gender === 'boy';
+        return [
+          { name: 'Unicornio Clásico' },
+          { name: isBoy ? 'Unicornio Aventurero' : 'Unicornio Aventurera' },
+          { name: isBoy ? 'Superhéroe Unicornio' : 'Superheroína Unicornio' },
+          { name: isBoy ? 'Unicornio Cósmico' : 'Unicornio Cósmica' },
+          { name: isBoy ? 'Legendario Arcoíris' : 'Legendaria Arcoíris' }
+        ];
+      }
+      function renderGender() {
+        const btnGirl = document.getElementById('btn-gender-girl');
+        const btnBoy = document.getElementById('btn-gender-boy');
+        if (!btnGirl || !btnBoy) return;
+        const isBoy = state.gender === 'boy';
+        btnGirl.className = `btn-press flex-1 py-1 rounded-xl border-2 text-xs font-bold ${
+          !isBoy
+            ? 'bg-pink-500 text-white border-pink-600 shadow-sm'
+            : 'bg-white text-indigo-700 border-indigo-100'
+        }`;
+        btnBoy.className = `btn-press flex-1 py-1 rounded-xl border-2 text-xs font-bold ${
+          isBoy
+            ? 'bg-sky-500 text-white border-sky-600 shadow-sm'
+            : 'bg-white text-indigo-700 border-indigo-100'
+        }`;
+      }
+
+      // ---------- Elementos DOM ----------
+      const screenHome = document.getElementById('screen-home');
+      const screenGame = document.getElementById('screen-game');
+      const inputName = document.getElementById('player-name');
+      const btnModeNormal = document.getElementById('btn-mode-normal');
+      const btnModeHard = document.getElementById('btn-mode-hard');
+      const modeDesc = document.getElementById('mode-desc');
+      const tablesPanel = document.getElementById('tables-panel');
+      const tablesGrid = document.getElementById('tables-grid');
+      const btnTablesAll = document.getElementById('btn-tables-all');
+      const recordsList = document.getElementById('records-list');
+
+      const hudLives = document.getElementById('hud-lives');
+      const hudScore = document.getElementById('hud-score');
+      const hudCrowns = document.getElementById('hud-crowns');
+      const hudLevel = document.getElementById('hud-level');
+      const hudStreak = document.getElementById('hud-streak');
+      const heroName = document.getElementById('hero-name');
+      const questionCard = document.getElementById('question-card');
+      const questionBadge = document.getElementById('question-badge');
+      const questionText = document.getElementById('question-text');
+      const unicornWrap = document.getElementById('unicorn-wrap');
+      const unicornSway = document.getElementById('unicorn-sway');
+      const fanBlades = document.getElementById('fan-blades');
+      const distractionContainer = document.getElementById('distraction-container');
+      const windContainer = document.getElementById('wind-container');
+      const homeCoins = document.getElementById('home-coins');
+      const goTotalCoins = document.getElementById('go-total-coins');
+      const modalShop = document.getElementById('modal-shop');
+      const shopCoins = document.getElementById('shop-coins');
+      const shopPreview = document.getElementById('shop-preview');
+      const shopPreviewName = document.getElementById('shop-preview-name');
+      const shopItems = document.getElementById('shop-items');
+      const tabChars = document.getElementById('tab-chars');
+      const tabAcc = document.getElementById('tab-acc');
+      const confettiContainer = document.getElementById('confetti-container');
+      const dangerFlash = document.getElementById('danger-flash');
+      const floatingBanner = document.getElementById('floating-banner');
+      const floatingBannerText = document.getElementById('floating-banner-text');
+
+      const mcqPanel = document.getElementById('mcq-panel');
+
+      const modalGameover = document.getElementById('modal-gameover');
+      const goUnicornBig = document.getElementById('go-unicorn-big');
+      const goHeroStage = document.getElementById('go-hero-stage');
+      const goPlayer = document.getElementById('go-player');
+      const goScore = document.getElementById('go-score');
+      const goCrowns = document.getElementById('go-crowns');
+      const goLevel = document.getElementById('go-level');
+      const goRecordMsg = document.getElementById('go-record-msg');
+
+      inputName.value = state.playerName;
+
+      // ---------- SVG del Unicornio según nivel ----------
+      function getUnicornSVG(level) {
+        const tier = Math.min(level, 5);
+        const charId = state.equippedChar || 'unicorn';
+        const accSet = state.equippedAcc instanceof Set ? state.equippedAcc : new Set();
+
+        const palettes = {
+          unicorn: { body: '#fff8fc', shade: '#f3e8ff', stroke: '#c084fc', belly: '#ffffff', cheek: '#fda4af', nose: '#f472b6' },
+          cat:     { body: '#fde68a', shade: '#fcd34d', stroke: '#d97706', belly: '#fffbeb', cheek: '#fda4af', nose: '#f43f5e' },
+          dog:     { body: '#ffedd5', shade: '#fdba74', stroke: '#ea580c', belly: '#fff7ed', cheek: '#fda4af', nose: '#7c2d12' },
+          bunny:   { body: '#f8fafc', shade: '#e2e8f0', stroke: '#94a3b8', belly: '#fff1f2', cheek: '#fda4af', nose: '#f472b6' },
+          donkey:  { body: '#e2e8f0', shade: '#cbd5e1', stroke: '#475569', belly: '#f8fafc', cheek: '#fda4af', nose: '#64748b' },
+          panda:   { body: '#f8fafc', shade: '#cbd5e1', stroke: '#1e293b', belly: '#ffffff', cheek: '#fda4af', nose: '#0f172a' },
+          fox:     { body: '#fed7aa', shade: '#fb923c', stroke: '#c2410c', belly: '#fff7ed', cheek: '#fda4af', nose: '#431407' },
+          bear:    { body: '#e0c097', shade: '#c89f72', stroke: '#78350f', belly: '#f5e6d3', cheek: '#fda4af', nose: '#451a03' },
+          penguin: { body: '#334155', shade: '#1e293b', stroke: '#0f172a', belly: '#f8fafc', cheek: '#fda4af', nose: '#f59e0b' },
+          dragon:  { body: '#a7f3d0', shade: '#34d399', stroke: '#047857', belly: '#fef3c7', cheek: '#fda4af', nose: '#065f46' },
+          lion:    { body: '#fde047', shade: '#f59e0b', stroke: '#b45309', belly: '#fef9c3', cheek: '#fda4af', nose: '#7c2d12' },
+          koala:   { body: '#cbd5e1', shade: '#94a3b8', stroke: '#475569', belly: '#f1f5f9', cheek: '#fda4af', nose: '#1e293b' },
+          frog:    { body: '#86efac', shade: '#4ade80', stroke: '#15803d', belly: '#fef9c3', cheek: '#fda4af', nose: '#166534' },
+          owl:     { body: '#d6d3d1', shade: '#a8a29e', stroke: '#57534e', belly: '#f5f5f4', cheek: '#fda4af', nose: '#d97706' },
+          alien:   { body: '#a3e635', shade: '#65a30d', stroke: '#365314', belly: '#ecfccb', cheek: '#bef264', nose: '#1a2e05' },
+          robot:   { body: '#cbd5e1', shade: '#94a3b8', stroke: '#334155', belly: '#e2e8f0', cheek: '#38bdf8', nose: '#0f172a' },
+          shark:   { body: '#64748b', shade: '#475569', stroke: '#1e293b', belly: '#f1f5f9', cheek: '#94a3b8', nose: '#0f172a' },
+          trex:    { body: '#4ade80', shade: '#16a34a', stroke: '#14532d', belly: '#fef08a', cheek: '#86efac', nose: '#14532d' },
+          astro:   { body: '#f8fafc', shade: '#cbd5e1', stroke: '#334155', belly: '#e0f2fe', cheek: '#fda4af', nose: '#0284c7' },
+          ninja:   { body: '#334155', shade: '#1e293b', stroke: '#0f172a', belly: '#475569', cheek: '#ef4444', nose: '#0f172a' }
+        };
+        const p = palettes[charId] || palettes.unicorn;
+
+        const aura = tier >= 4
+          ? `<circle cx="50" cy="68" r="29" fill="none" stroke="${tier === 5 ? '#f472b6' : '#fde047'}" stroke-width="2.6" stroke-dasharray="5 4" opacity="0.85"/>`
+          : '';
+        const capeColor = accSet.has('cape_royal') ? 'url(#capeRainbow)' : (tier === 3 ? '#ef4444' : tier === 4 ? '#2563eb' : tier === 5 ? 'url(#capeRainbow)' : '');
+        const cape = (tier >= 3 || accSet.has('cape_royal'))
+          ? `<path d="M34 65 Q16 76 10 92 Q25 90 42 82 Z" fill="${capeColor}" stroke="#7f1d1d" stroke-width="0.9" stroke-linejoin="round"/>
+             <path d="M66 65 Q84 76 90 92 Q75 90 58 82 Z" fill="${capeColor}" stroke="#7f1d1d" stroke-width="0.9" stroke-linejoin="round"/>`
+          : '';
+        const scarf = (tier === 2 || accSet.has('scarf'))
+          ? `<path d="M36 69 Q50 75 64 69 L64 74 Q50 80 36 74 Z" fill="#ec4899" stroke="#be185d" stroke-width="0.8"/>
+             <path d="M36 72 L22 80 L25 85 L39 76 Z" fill="#f472b6" stroke="#be185d" stroke-width="0.8"/>`
+          : '';
+        const levelCrown = (tier >= 4 && !accSet.has('crown') && !accSet.has('hat'))
+          ? `<path d="M40 44 L42 34 L50 40 L58 34 L60 44 Z" fill="#facc15" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>`
+          : '';
+
+        // Orejas / detalles kawaii por animal
+        let earsAndTail = '';
+        if (charId === 'unicorn') {
+          earsAndTail = `
+            <path d="M34 79 Q18 74 20 88 Q26 84 35 84 Z" fill="url(#maneRainbow)" stroke="#a855f7" stroke-width="0.8"/>
+            <path d="M38 48 L34 36 L45 43 Z" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M39 46 L37 39 L43 43 Z" fill="#fbcfe8"/>
+            <path d="M62 48 L66 36 L55 43 Z" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M61 46 L63 39 L57 43 Z" fill="#fbcfe8"/>
+            <path d="M46 43 L50 26 L54 43 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M42 44 Q50 51 58 44 Q54 40 46 40 Z" fill="url(#maneRainbow)"/>`;
+        } else if (charId === 'cat') {
+          earsAndTail = `
+            <path d="M34 79 Q19 72 22 66 Q26 65 26 70 Q26 76 36 82 Z" fill="${p.shade}" stroke="${p.stroke}" stroke-width="1"/>
+            <path d="M37 49 L34 34 L47 43 Z" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M39 46 L37 38 L44 43 Z" fill="#fda4af"/>
+            <path d="M63 49 L66 34 L53 43 Z" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M61 46 L63 38 L56 43 Z" fill="#fda4af"/>
+            <line x1="34" y1="58" x2="25" y2="56" stroke="#92400e" stroke-width="1.1" stroke-linecap="round"/>
+            <line x1="34" y1="61" x2="25" y2="62" stroke="#92400e" stroke-width="1.1" stroke-linecap="round"/>
+            <line x1="66" y1="58" x2="75" y2="56" stroke="#92400e" stroke-width="1.1" stroke-linecap="round"/>
+            <line x1="66" y1="61" x2="75" y2="62" stroke="#92400e" stroke-width="1.1" stroke-linecap="round"/>`;
+        } else if (charId === 'dog') {
+          earsAndTail = `
+            <path d="M35 80 Q22 76 24 70" stroke="${p.stroke}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="33" cy="54" rx="5.5" ry="11" fill="#c2410c" stroke="#7c2d12" stroke-width="1.2" transform="rotate(16 33 54)"/>
+            <ellipse cx="67" cy="54" rx="5.5" ry="11" fill="#c2410c" stroke="#7c2d12" stroke-width="1.2" transform="rotate(-16 67 54)"/>`;
+        } else if (charId === 'bunny') {
+          earsAndTail = `
+            <circle cx="33" cy="81" r="4.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+            <ellipse cx="41" cy="31" rx="4.5" ry="14" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.3" transform="rotate(-8 41 31)"/>
+            <ellipse cx="41" cy="32" rx="2.2" ry="9" fill="#fbcfe8" transform="rotate(-8 41 32)"/>
+            <ellipse cx="59" cy="31" rx="4.5" ry="14" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.3" transform="rotate(8 59 31)"/>
+            <ellipse cx="59" cy="32" rx="2.2" ry="9" fill="#fbcfe8" transform="rotate(8 59 32)"/>`;
+        } else if (charId === 'donkey') {
+          earsAndTail = `
+            <path d="M35 80 Q22 80 20 88" stroke="#475569" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <circle cx="20" cy="88" r="2.8" fill="#334155"/>
+            <ellipse cx="40" cy="36" rx="4.2" ry="12" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.3" transform="rotate(-16 40 36)"/>
+            <ellipse cx="40" cy="37" rx="2" ry="8" fill="#fbcfe8" transform="rotate(-16 40 37)"/>
+            <ellipse cx="60" cy="36" rx="4.2" ry="12" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.3" transform="rotate(16 60 36)"/>
+            <ellipse cx="60" cy="37" rx="2" ry="8" fill="#fbcfe8" transform="rotate(16 60 37)"/>
+            <path d="M46 42 L50 38 L54 42 L50 47 Z" fill="#334155"/>`;
+        } else if (charId === 'panda') {
+          earsAndTail = `
+            <circle cx="36" cy="44" r="6" fill="#1e293b"/>
+            <circle cx="64" cy="44" r="6" fill="#1e293b"/>
+            <ellipse cx="43.5" cy="55.5" rx="4.8" ry="4" fill="#1e293b" opacity="0.88"/>
+            <ellipse cx="56.5" cy="55.5" rx="4.8" ry="4" fill="#1e293b" opacity="0.88"/>`;
+        } else if (charId === 'fox') {
+          earsAndTail = `
+            <path d="M33 78 Q15 70 16 86 Q24 88 35 83 Z" fill="#ea580c" stroke="#9a3412" stroke-width="1"/>
+            <path d="M16 86 Q18 81 22 83 Q19 86 16 86 Z" fill="#fff7ed"/>
+            <path d="M36 49 L32 32 L47 43 Z" fill="#ea580c" stroke="#9a3412" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M38 46 L35 37 L44 43 Z" fill="#ffedd5"/>
+            <path d="M64 49 L68 32 L53 43 Z" fill="#ea580c" stroke="#9a3412" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M62 46 L65 37 L56 43 Z" fill="#ffedd5"/>`;
+        } else if (charId === 'bear') {
+          earsAndTail = `
+            <circle cx="34" cy="79" r="4.5" fill="${p.shade}" stroke="${p.stroke}" stroke-width="1.2"/>
+            <circle cx="36" cy="44" r="6" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.4"/>
+            <circle cx="36" cy="44" r="3" fill="#fda4af" opacity="0.65"/>
+            <circle cx="64" cy="44" r="6" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.4"/>
+            <circle cx="64" cy="44" r="3" fill="#fda4af" opacity="0.65"/>`;
+        } else if (charId === 'penguin') {
+          earsAndTail = `
+            <ellipse cx="50" cy="59" rx="11" ry="8" fill="#f8fafc"/>`;
+        } else if (charId === 'dragon') {
+          earsAndTail = `
+            <path d="M34 80 Q16 74 18 89 Q26 86 35 84 Z" fill="#10b981" stroke="#047857" stroke-width="1"/>
+            <path d="M40 44 L36 31 L46 41 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.1"/>
+            <path d="M60 44 L64 31 L54 41 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.1"/>
+            <path d="M34 71 Q20 62 24 76 L34 76 Z" fill="#34d399" stroke="#047857" stroke-width="1"/>
+            <path d="M66 71 Q80 62 76 76 L66 76 Z" fill="#34d399" stroke="#047857" stroke-width="1"/>`;
+        } else if (charId === 'lion') {
+          earsAndTail = `
+            <circle cx="50" cy="56" r="20" fill="#d97706" stroke="#92400e" stroke-width="1.4"/>
+            <circle cx="36" cy="43" r="5" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>
+            <circle cx="64" cy="43" r="5" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>
+            <path d="M35 80 Q18 76 19 88" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <circle cx="19" cy="88" r="3" fill="#d97706"/>`;
+        } else if (charId === 'koala') {
+          earsAndTail = `
+            <circle cx="32" cy="50" r="8" fill="#94a3b8" stroke="#475569" stroke-width="1.3"/>
+            <circle cx="32" cy="50" r="4.5" fill="#f1f5f9"/>
+            <circle cx="68" cy="50" r="8" fill="#94a3b8" stroke="#475569" stroke-width="1.3"/>
+            <circle cx="68" cy="50" r="4.5" fill="#f1f5f9"/>
+            <ellipse cx="50" cy="58" rx="3.5" ry="4.5" fill="#1e293b"/>`;
+        } else if (charId === 'frog') {
+          earsAndTail = `
+            <circle cx="39" cy="43" r="6.5" fill="#86efac" stroke="#15803d" stroke-width="1.4"/>
+            <circle cx="39" cy="43" r="2.6" fill="#0f172a"/>
+            <circle cx="61" cy="43" r="6.5" fill="#86efac" stroke="#15803d" stroke-width="1.4"/>
+            <circle cx="61" cy="43" r="2.6" fill="#0f172a"/>`;
+        } else if (charId === 'owl') {
+          earsAndTail = `
+            <path d="M35 45 L32 34 L43 42 Z" fill="#a8a29e" stroke="#57534e" stroke-width="1.2"/>
+            <path d="M65 45 L68 34 L57 42 Z" fill="#a8a29e" stroke="#57534e" stroke-width="1.2"/>
+            <polygon points="50,58 46,64 54,64" fill="#f59e0b" stroke="#b45309" stroke-width="0.9"/>
+            <path d="M34 72 Q22 68 24 82 L36 78 Z" fill="#78716c" stroke="#44403c" stroke-width="1"/>
+            <path d="M66 72 Q78 68 76 82 L64 78 Z" fill="#78716c" stroke="#44403c" stroke-width="1"/>`;
+        } else if (charId === 'alien') {
+          earsAndTail = `
+            <line x1="42" y1="43" x2="36" y2="30" stroke="#4d7c0f" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="36" cy="29" r="3.2" fill="#bef264" stroke="#365314" stroke-width="1"/>
+            <line x1="58" y1="43" x2="64" y2="30" stroke="#4d7c0f" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="64" cy="29" r="3.2" fill="#bef264" stroke="#365314" stroke-width="1"/>`;
+        }
+
+        // Complementos múltiples (se pueden llevar varios a la vez)
+        let backAcc = '';
+        let frontAcc = '';
+        if (accSet.has('wings')) {
+          backAcc += `
+            <path d="M36 68 Q12 52 14 71 Q20 71 23 76 Q17 77 20 82 Q29 82 37 76 Z" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M64 68 Q88 52 86 71 Q80 71 77 76 Q83 77 80 82 Q71 82 63 76 Z" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.6" stroke-linejoin="round"/>`;
+        }
+        if (accSet.has('halo')) {
+          frontAcc += `<ellipse cx="50" cy="24" rx="13" ry="3.5" fill="none" stroke="#fde047" stroke-width="3"/>`;
+        }
+        if (accSet.has('sunglasses')) {
+          frontAcc += `
+            <path d="M37 52 Q43 50 49 52 L48 58 Q43 60 38 58 Z" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+            <path d="M51 52 Q57 50 63 52 L62 58 Q57 60 52 58 Z" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+            <line x1="49" y1="53" x2="51" y2="53" stroke="#facc15" stroke-width="1.8"/>`;
+        }
+        if (accSet.has('bow')) {
+          frontAcc += `
+            <g transform="translate(38, 42) rotate(-18)">
+              <path d="M0 0 C-7 -6 -10 2 -6 5 C-3 7 0 2 0 0 Z" fill="#f472b6" stroke="#be185d" stroke-width="1"/>
+              <path d="M0 0 C7 -6 10 2 6 5 C3 7 0 2 0 0 Z" fill="#f472b6" stroke="#be185d" stroke-width="1"/>
+              <circle cx="0" cy="1" r="2.8" fill="#ec4899" stroke="#be185d" stroke-width="0.9"/>
+            </g>`;
+        }
+        if (accSet.has('flower')) {
+          frontAcc += `
+            <g transform="translate(62, 43)">
+              <circle cx="0" cy="-4" r="3" fill="#f43f5e"/>
+              <circle cx="3.8" cy="-1.2" r="3" fill="#fb7185"/>
+              <circle cx="2.3" cy="3.2" r="3" fill="#f43f5e"/>
+              <circle cx="-2.3" cy="3.2" r="3" fill="#fb7185"/>
+              <circle cx="-3.8" cy="-1.2" r="3" fill="#f43f5e"/>
+              <circle cx="0" cy="0" r="2.2" fill="#facc15"/>
+            </g>`;
+        }
+        if (accSet.has('bowtie')) {
+          frontAcc += `
+            <g transform="translate(50, 70)">
+              <polygon points="0,0 -8,-4 -8,4" fill="#e11d48" stroke="#881337" stroke-width="0.8"/>
+              <polygon points="0,0 8,-4 8,4" fill="#e11d48" stroke="#881337" stroke-width="0.8"/>
+              <circle cx="0" cy="0" r="2.2" fill="#fda4af" stroke="#881337" stroke-width="0.7"/>
+            </g>`;
+        }
+        if (accSet.has('hat')) {
+          frontAcc += `
+            <ellipse cx="50" cy="43" rx="16" ry="3.8" fill="#4c1d95" stroke="#2e1065" stroke-width="1"/>
+            <path d="M39 43 Q46 25 58 20 Q53 31 61 43 Z" fill="url(#hatGrad)" stroke="#2e1065" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M40 40 Q50 43 60 40" stroke="#facc15" stroke-width="2.2" fill="none"/>
+            <text x="50" y="34" text-anchor="middle" font-size="7" fill="#fef08a">★</text>`;
+        }
+        if (accSet.has('headphones')) {
+          frontAcc += `<path d="M33 54 Q50 32 67 54" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+                       <rect x="29" y="51" width="6" height="10" rx="2" fill="#ec4899" stroke="#1e293b" stroke-width="1"/>
+                       <rect x="65" y="51" width="6" height="10" rx="2" fill="#ec4899" stroke="#1e293b" stroke-width="1"/>`;
+        }
+        if (accSet.has('bandana')) {
+          frontAcc += `<path d="M34 47 Q50 51 66 47 L66 51 Q50 55 34 51 Z" fill="#ef4444" stroke="#991b1b" stroke-width="0.8"/>`;
+        }
+        if (accSet.has('star_badge')) {
+          frontAcc += `<text x="50" y="81" text-anchor="middle" font-size="11" fill="#facc15" stroke="#b45309" stroke-width="0.4">★</text>`;
+        }
+        if (accSet.has('heart_glasses')) {
+          frontAcc += `<text x="43" y="58" text-anchor="middle" font-size="10">❤️</text><text x="57" y="58" text-anchor="middle" font-size="10">❤️</text>`;
+        }
+        if (accSet.has('rainbow_aura')) {
+          backAcc += `<circle cx="50" cy="64" r="35" fill="none" stroke="url(#capeRainbow)" stroke-width="3" opacity="0.75"/>`;
+        }
+        if (accSet.has('speaker')) {
+          frontAcc += `
+            <g transform="translate(70, 68)">
+              <rect x="0" y="0" width="12" height="15" rx="2.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+              <circle cx="6" cy="5.5" r="2.2" fill="#475569"/>
+              <circle cx="6" cy="11" r="3" fill="#64748b" stroke="#38bdf8" stroke-width="0.6"/>
+              <text x="14" y="4" font-size="8" fill="#ec4899">♪</text>
+            </g>`;
+        }
+        if (accSet.has('party_hat')) {
+          frontAcc += `
+            <g transform="translate(50, 29)">
+              <polygon points="0,-12 -9,13 9,13" fill="#f472b6" stroke="#be185d" stroke-width="1" stroke-linejoin="round"/>
+              <line x1="-6" y1="6" x2="6" y2="6" stroke="#fde047" stroke-width="2"/>
+              <line x1="-3" y1="-2" x2="3" y2="-2" stroke="#38bdf8" stroke-width="2"/>
+              <circle cx="0" cy="-12" r="2.5" fill="#fde047"/>
+            </g>`;
+        }
+        if (accSet.has('glasses_3d')) {
+          frontAcc += `
+            <rect x="37" y="51" width="12" height="7" rx="1.5" fill="#ef4444" fill-opacity="0.75" stroke="#1e293b" stroke-width="1"/>
+            <rect x="51" y="51" width="12" height="7" rx="1.5" fill="#06b6d4" fill-opacity="0.75" stroke="#1e293b" stroke-width="1"/>
+            <line x1="49" y1="54" x2="51" y2="54" stroke="#1e293b" stroke-width="1.5"/>`;
+        }
+        if (accSet.has('jetpack')) {
+          backAcc += `
+            <g transform="translate(23, 66)">
+              <rect x="0" y="0" width="9" height="17" rx="3" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+              <polygon points="1,17 4.5,24 8,17" fill="#f97316"/>
+            </g>
+            <g transform="translate(68, 66)">
+              <rect x="0" y="0" width="9" height="17" rx="3" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+              <polygon points="1,17 4.5,24 8,17" fill="#f97316"/>
+            </g>`;
+        }
+        if (accSet.has('cap')) {
+          frontAcc += `
+            <path d="M35 45 Q50 32 65 45 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>
+            <path d="M50 43 L68 45 Q69 48 64 49 L48 47 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1"/>`;
+        }
+        if (accSet.has('pirate_patch')) {
+          frontAcc += `
+            <line x1="35" y1="50" x2="65" y2="56" stroke="#0f172a" stroke-width="1.6"/>
+            <circle cx="43.5" cy="55" r="4.2" fill="#0f172a"/>`;
+        }
+        if (accSet.has('sword')) {
+          frontAcc += `
+            <g transform="translate(74, 72) rotate(25)">
+              <rect x="-1.5" y="-22" width="3" height="22" rx="1.5" fill="#38bdf8" stroke="#0284c7" stroke-width="0.6"/>
+              <rect x="-4" y="0" width="8" height="2.5" rx="1" fill="#334155"/>
+              <rect x="-1.5" y="2.5" width="3" height="6" rx="1" fill="#64748b"/>
+            </g>`;
+        }
+        if (accSet.has('shield')) {
+          frontAcc += `
+            <g transform="translate(26, 74)">
+              <path d="M0 -8 L8 -4 L6 6 L0 10 L-6 6 L-8 -4 Z" fill="#ef4444" stroke="#facc15" stroke-width="1.4"/>
+              <circle cx="0" cy="0" r="3" fill="#2563eb" stroke="#ffffff" stroke-width="0.9"/>
+            </g>`;
+        }
+        if (accSet.has('trophy_pet')) {
+          frontAcc += `<text x="74" y="64" font-size="14">🏆</text>`;
+        }
+        if (accSet.has('crown')) {
+          frontAcc += `
+            <path d="M39 43 L40 31 L46 37 L50 29 L54 37 L60 31 L61 43 Z" fill="#facc15" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="40" cy="31" r="1.8" fill="#38bdf8" stroke="#b45309" stroke-width="0.6"/>
+            <circle cx="50" cy="29" r="2.2" fill="#f43f5e" stroke="#b45309" stroke-width="0.6"/>
+            <circle cx="60" cy="31" r="1.8" fill="#4ade80" stroke="#b45309" stroke-width="0.6"/>`;
+        }
+
+        return `
+        <svg viewBox="0 0 100 115" width="96" height="112">
+          <defs>
+            <linearGradient id="capeRainbow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f43f5e"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+            <linearGradient id="maneRainbow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f472b6"/>
+              <stop offset="50%" stop-color="#c084fc"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+            <linearGradient id="hatGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </linearGradient>
+          </defs>
+          <!-- Cuerdas paracaídas -->
+          <line x1="16" y1="30" x2="36" y2="62" stroke="#ffffff" stroke-width="1.6"/>
+          <line x1="50" y1="26" x2="50" y2="56" stroke="#ffffff" stroke-width="1.6"/>
+          <line x1="84" y1="30" x2="64" y2="62" stroke="#ffffff" stroke-width="1.6"/>
+          <!-- Paracaídas pastel arcoíris -->
+          <path d="M10 30 Q50 -6 90 30 Z" fill="#f472b6" stroke="#be185d" stroke-width="1.4"/>
+          <path d="M23 30 Q50 1 77 30 Z" fill="#fde047"/>
+          <path d="M36 30 Q50 9 64 30 Z" fill="#38bdf8"/>
+          ${aura}
+          ${cape}
+          ${backAcc}
+          ${earsAndTail}
+          <!-- Cuerpo redondito kawaii -->
+          <ellipse cx="50" cy="77" rx="15" ry="12" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.5"/>
+          <ellipse cx="50" cy="79" rx="9" ry="7.5" fill="${p.belly}"/>
+          <!-- Patitas -->
+          <ellipse cx="41" cy="87" rx="4.5" ry="5" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.3"/>
+          <ellipse cx="59" cy="87" rx="4.5" ry="5" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.3"/>
+          <!-- Brazos abiertos -->
+          <ellipse cx="35" cy="74" rx="4" ry="5.5" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.3" transform="rotate(35 35 74)"/>
+          <ellipse cx="65" cy="74" rx="4" ry="5.5" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.3" transform="rotate(-35 65 74)"/>
+          ${scarf}
+          <!-- Cabeza grande y tierna -->
+          <ellipse cx="50" cy="56" rx="16.5" ry="14" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.5"/>
+          <!-- Mofletes sonrojados -->
+          <ellipse cx="38.5" cy="59.5" rx="3.2" ry="1.8" fill="${p.cheek}" opacity="0.65"/>
+          <ellipse cx="61.5" cy="59.5" rx="3.2" ry="1.8" fill="${p.cheek}" opacity="0.65"/>
+          <!-- Ojos brillantes -->
+          <circle cx="43.5" cy="55" r="2.7" fill="#1e1b4b"/>
+          <circle cx="44.4" cy="54" r="1" fill="#ffffff"/>
+          <circle cx="56.5" cy="55" r="2.7" fill="#1e1b4b"/>
+          <circle cx="57.4" cy="54" r="1" fill="#ffffff"/>
+          <!-- Naricita y sonrisa -->
+          <ellipse cx="50" cy="59" rx="2" ry="1.3" fill="${p.nose}"/>
+          <path d="M47 62 Q50 64.5 53 62" fill="none" stroke="#7c2d12" stroke-width="1.3" stroke-linecap="round"/>
+          ${levelCrown}
+          ${frontAcc}
+        </svg>`;
+      }
+
+      // ---------- Render de controles de portada ----------
+      function renderTables() {
+        tablesGrid.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = state.selectedTables.has(i);
+          btn.className = `btn-press py-1.5 rounded-xl font-bold text-base border-2 ${
+            active
+              ? 'bg-gradient-to-br from-indigo-500 to-purple-500 text-white border-indigo-600 shadow-sm'
+              : 'bg-white text-indigo-700 border-indigo-100'
+          }`;
+          btn.textContent = i;
+          btn.addEventListener('click', () => {
+            if (state.selectedTables.has(i) && state.selectedTables.size > 1) {
+              state.selectedTables.delete(i);
+            } else {
+              state.selectedTables.add(i);
+            }
+            renderTables();
+          });
+          tablesGrid.appendChild(btn);
+        }
+      }
+
+      function renderMode() {
+        if (state.mode === 'normal') {
+          btnModeNormal.className = 'btn-press rounded-xl p-2 border-2 text-left transition-all bg-gradient-to-br from-pink-100 to-purple-100 border-pink-500 shadow-sm';
+          btnModeHard.className = 'btn-press rounded-xl p-2 border-2 text-left transition-all bg-white border-indigo-100';
+          tablesPanel.classList.remove('hidden');
+          modeDesc.textContent = 'Elige las tablas que quieras practicar. ¡En cada nivel habrá más opciones!';
+        } else {
+          btnModeHard.className = 'btn-press rounded-xl p-2 border-2 text-left transition-all bg-gradient-to-br from-amber-100 to-orange-100 border-orange-500 shadow-sm';
+          btnModeNormal.className = 'btn-press rounded-xl p-2 border-2 text-left transition-all bg-white border-indigo-100';
+          tablesPanel.classList.add('hidden');
+          modeDesc.textContent = 'Tablas 6–12 y retos con hueco (? × 7 = 56). ¡Más opciones al subir de nivel!';
+        }
+      }
+
+      function renderSpeed() {
+        ['slow', 'normal', 'fast'].forEach(k => {
+          const btn = document.getElementById(`btn-speed-${k}`);
+          const active = state.speedKey === k;
+          btn.className = `btn-press py-1.5 rounded-xl border-2 text-sm font-bold ${
+            active
+              ? 'bg-sky-500 text-white border-sky-600 shadow-sm'
+              : 'bg-white text-indigo-700 border-indigo-100'
+          }`;
+        });
+      }
+
+      function renderRecords() {
+        const list = safeGet(STORAGE_RECORDS, []);
+        if (!list.length) {
+          recordsList.innerHTML = `<div class="text-center text-indigo-400 py-1">Aún no hay récords. ¡Estrena la tabla!</div>`;
+          return;
+        }
+        const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+        recordsList.innerHTML = list.slice(0, 5).map((r, i) => `
+          <div class="flex items-center justify-between bg-indigo-50/70 rounded-xl px-2.5 py-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-bold text-indigo-800">${medals[i]}</span>
+              <span class="font-bold text-indigo-900 truncate">${escapeHtml(r.name)}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${r.mode === 'hard' ? 'bg-orange-200 text-orange-800' : 'bg-pink-200 text-pink-800'}">
+                ${r.mode === 'hard' ? 'Difícil' : 'Normal'}
+              </span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 font-bold text-indigo-800">
+              <span>${r.score}</span>
+              <span class="text-amber-600">👑${r.crowns || 0}</span>
+              <span class="text-purple-700">Nv.${r.level || 1}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[s]);
+      }
+
+      // ---------- Pantalla completa y sonido ----------
+      function toggleFullscreen() {
+        const el = document.documentElement;
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsEl) {
+          if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      }
+
+      function updateSoundIcons() {
+        const icon = soundOn ? '🔊' : '🔇';
+        document.getElementById('btn-sound-home').textContent = icon;
+        document.getElementById('btn-sound-game').textContent = icon;
+        if (typeof syncMusic === 'function') syncMusic();
+      }
+
+      document.getElementById('btn-fullscreen-home').addEventListener('click', toggleFullscreen);
+      document.getElementById('btn-fullscreen-game').addEventListener('click', toggleFullscreen);
+      document.getElementById('btn-sound-home').addEventListener('click', () => { soundOn = !soundOn; updateSoundIcons(); });
+      document.getElementById('btn-sound-game').addEventListener('click', () => { soundOn = !soundOn; updateSoundIcons(); });
+
+      // ---------- Eventos de portada ----------
+      const btnGenderGirl = document.getElementById('btn-gender-girl');
+      const btnGenderBoy = document.getElementById('btn-gender-boy');
+      if (btnGenderGirl) btnGenderGirl.addEventListener('click', () => { state.gender = 'girl'; saveCurrentProfile(); renderGender(); });
+      if (btnGenderBoy) btnGenderBoy.addEventListener('click', () => { state.gender = 'boy'; saveCurrentProfile(); renderGender(); });
+      btnModeNormal.addEventListener('click', () => { state.mode = 'normal'; renderMode(); });
+      btnModeHard.addEventListener('click', () => { state.mode = 'hard'; renderMode(); });
+      btnTablesAll.addEventListener('click', () => {
+        state.selectedTables = new Set([1,2,3,4,5,6,7,8,9,10]);
+        renderTables();
+      });
+      ['slow', 'normal', 'fast'].forEach(k => {
+        document.getElementById(`btn-speed-${k}`).addEventListener('click', () => {
+          state.speedKey = k;
+          renderSpeed();
+        });
+      });
+
+      document.getElementById('btn-start').addEventListener('click', startGame);
+      document.getElementById('btn-retry').addEventListener('click', startGame);
+      document.getElementById('btn-home').addEventListener('click', goHome);
+      document.getElementById('btn-back').addEventListener('click', goHome);
+
+
+
+      // ---------- Generador de preguntas ----------
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function getOptionCount() {
+        // Nivel 1: 4 opciones, Nivel 2: 6, Nivel 3: 8, Nivel 4: 9, Nivel 5+: 12
+        if (state.level <= 1) return 4;
+        if (state.level === 2) return 6;
+        if (state.level === 3) return 8;
+        if (state.level === 4) return 9;
+        return 12;
+      }
+
+      function nextQuestion() {
+        state.questionCount++;
+
+        let text = '';
+        let answer = 0;
+        let attempts = 0;
+        let qa = 0, qb = 0;
+
+        do {
+          attempts++;
+          if (state.extraMode && state.mode !== 'normal' && Math.random() < 0.45) {
+            const pool = Array.from(state.selectedTables);
+            const divisor = state.mode === 'normal' ? pool[randInt(0, pool.length - 1)] : randInt(2, 12);
+            const quotient = randInt(1, 10);
+            const dividend = divisor * quotient;
+            qa = 0; qb = 0;
+            text = `${dividend} ÷ ${divisor} = ?`;
+            answer = quotient;
+          } else if (state.mode === 'normal') {
+            const pool = Array.from(state.selectedTables);
+            qa = pool[randInt(0, pool.length - 1)];
+            qb = randInt(1, 10);
+            text = `${qa} × ${qb} = ?`;
+            answer = qa * qb;
+          } else {
+            const roll = Math.random();
+            if (roll < 0.35) {
+              qa = randInt(6, 12);
+              qb = randInt(3, 12);
+              const prod = qa * qb;
+              if (Math.random() < 0.5) {
+                text = `? × ${qb} = ${prod}`;
+                answer = qa;
+              } else {
+                text = `${qa} × ? = ${prod}`;
+                answer = qb;
+              }
+            } else if (roll < 0.65) {
+              qa = randInt(11, 15);
+              qb = randInt(3, 9);
+              text = `${qa} × ${qb} = ?`;
+              answer = qa * qb;
+            } else {
+              qa = randInt(6, 12);
+              qb = randInt(6, 12);
+              text = `${qa} × ${qb} = ?`;
+              answer = qa * qb;
+            }
+          }
+        } while (text === state.lastQuestionText && attempts < 10);
+
+        state.lastQuestionText = text;
+
+        const numOpts = getOptionCount();
+        state.currentQ = { text, answer, numOpts, a: qa, b: qb };
+        questionText.textContent = text;
+        questionBadge.textContent = numOpts > 4 ? `Elige entre ${numOpts} opciones` : 'Pregunta rápida';
+        questionBadge.className = numOpts > 4
+          ? 'text-[10px] font-bold uppercase tracking-wide text-pink-600'
+          : 'text-[10px] font-bold uppercase tracking-wide text-indigo-500';
+
+        renderMCQ(answer, numOpts);
+      }
+
+      function renderMCQ(correct, count = 4) {
+        const opts = new Set([correct]);
+        const spread = Math.max(12, count * 2);
+        while (opts.size < count) {
+          const delta = randInt(-spread, spread);
+          const candidate = correct + delta;
+          if (candidate > 0 && candidate !== correct) opts.add(candidate);
+        }
+        const arr = Array.from(opts).sort((a, b) => a - b);
+
+        // Ajustar columnas y tamaño de botón según cantidad de opciones
+        if (count <= 4) {
+          mcqPanel.className = 'grid grid-cols-2 gap-2';
+        } else if (count <= 6) {
+          mcqPanel.className = 'grid grid-cols-3 gap-2';
+        } else if (count <= 9) {
+          mcqPanel.className = 'grid grid-cols-3 gap-1.5';
+        } else {
+          mcqPanel.className = 'grid grid-cols-4 gap-1.5';
+        }
+
+        const btnSize = count <= 6 ? 'py-4 text-2xl' : count <= 9 ? 'py-3 text-xl' : 'py-2.5 text-lg';
+        mcqPanel.innerHTML = '';
+        arr.forEach(val => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-press ${btnSize} rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 text-indigo-900 font-bold shadow-[0_3px_0_#c7d2fe]`;
+          btn.textContent = val;
+          btn.addEventListener('click', () => submitAnswer(val));
+          mcqPanel.appendChild(btn);
+        });
+      }
+
+      // ---------- Objetos buenos y malos volando por el cielo (¡cógelos!) ----------
+      const FLYING_ITEMS = [
+        { emoji: '❤️', type: 'life', label: '+1 Vida ❤️' },
+        { emoji: '⭐', type: 'star', label: '+25 Puntos ⭐' },
+        { emoji: '🎈', type: 'slow', label: 'Caída lenta 🎈' },
+        { emoji: '⚡', type: 'fast', label: '¡Caída rápida! ⚡' },
+        { emoji: '🪨', type: 'fast', label: '¡Piedra! Cae más rápido 🪨' },
+        { emoji: '🦋', type: 'deco', label: '' },
+        { emoji: '🍩', type: 'star', label: '+20 Puntos 🍩' },
+        { emoji: '☁️', type: 'slow', label: 'Nube suave ☁️' },
+        { emoji: '🛸', type: 'deco', label: '' }
+      ];
+      state.activeItems = [];
+      state.speedEffectMult = 1;
+      state.speedEffectTimer = null;
+
+      function spawnDistraction() {
+        if (!state.running || state.bossActive) return;
+        const spec = FLYING_ITEMS[randInt(0, FLYING_ITEMS.length - 1)];
+        const el = document.createElement('div');
+        el.className = 'distraction-item';
+        el.textContent = spec.emoji;
+        const fromLeft = Math.random() < 0.5;
+        const yPct = randInt(16, 62);
+        el.style.top = `${yPct}%`;
+        el.style.fontSize = `${randInt(28, 36)}px`;
+        const dur = randInt(4, 7);
+        const startTime = performance.now();
+        el.style.animation = `${fromLeft ? 'flyRight' : 'flyLeft'} ${dur}s linear forwards`;
+        distractionContainer.appendChild(el);
+
+        const itemObj = { el, spec, yPct, fromLeft, startTime, dur, caught: false };
+        state.activeItems.push(itemObj);
+        setTimeout(() => {
+          el.remove();
+          state.activeItems = state.activeItems.filter(i => i !== itemObj);
+        }, dur * 1000 + 200);
+      }
+
+      function checkItemCollisions() {
+        if (!state.activeItems.length) return;
+        const arena = document.getElementById('sky-arena');
+        if (!arena) return;
+        const uRect = unicornWrap.getBoundingClientRect();
+        const uCx = uRect.left + uRect.width / 2;
+        const uCy = uRect.top + uRect.height / 2;
+
+        for (const item of state.activeItems) {
+          if (item.caught || item.spec.type === 'deco') continue;
+          const iRect = item.el.getBoundingClientRect();
+          const iCx = iRect.left + iRect.width / 2;
+          const iCy = iRect.top + iRect.height / 2;
+          const dist = Math.hypot(uCx - iCx, uCy - iCy);
+          if (dist < 42) {
+            item.caught = true;
+            item.el.remove();
+            applyItemEffect(item.spec);
+          }
+        }
+      }
+
+      function applyItemEffect(spec) {
+        if (spec.type === 'life') {
+          if (state.lives < state.maxLives) state.lives++;
+          sfxLevelUp();
+          showBanner(spec.label);
+        } else if (spec.type === 'star') {
+          const basePts = spec.emoji === '🍩' ? 20 : 25;
+          const pts = Math.max(1, Math.round(basePts * (SPEED_COIN_MULT[state.speedKey] || 1)));
+          state.score += pts;
+          sfxCorrect();
+          showBanner(`+${pts} Puntos ${spec.emoji}`);
+        } else if (spec.type === 'slow') {
+          state.speedEffectMult = 0.55;
+          clearTimeout(state.speedEffectTimer);
+          state.speedEffectTimer = setTimeout(() => { state.speedEffectMult = 1; }, 4500);
+          sfxCorrect();
+          showBanner(spec.label);
+        } else if (spec.type === 'fast') {
+          state.speedEffectMult = 1.65;
+          clearTimeout(state.speedEffectTimer);
+          state.speedEffectTimer = setTimeout(() => { state.speedEffectMult = 1; }, 3500);
+          sfxWrong();
+          showBanner(spec.label);
+        }
+        updateHUD();
+      }
+
+      function startDistractions() {
+        stopDistractions();
+        state.bossActive = false;
+        clearInterval(state.bossTimerId);
+        document.getElementById('modal-boss').classList.add('hidden');
+        state.distractionTimer = setInterval(() => {
+          if (state.running && Math.random() < 0.85) spawnDistraction();
+        }, 2300);
+      }
+      function stopDistractions() {
+        if (state.distractionTimer) {
+          clearInterval(state.distractionTimer);
+          state.distractionTimer = null;
+        }
+        clearTimeout(state.speedEffectTimer);
+        state.speedEffectMult = 1;
+        state.activeItems = [];
+        distractionContainer.innerHTML = '';
+      }
+
+      // ---------- Tienda / Vestidor ----------
+      function updateCoinDisplays() {
+        homeCoins.textContent = state.totalCoins;
+        shopCoins.textContent = state.totalCoins;
+        goTotalCoins.textContent = state.totalCoins;
+      }
+
+      function openShop() {
+        if (inputName.value.trim()) loadProfile(inputName.value.trim());
+        updateCoinDisplays();
+        renderShop();
+        modalShop.classList.remove('hidden');
+      }
+      function closeShop() {
+        modalShop.classList.add('hidden');
+      }
+
+      function renderShop() {
+        const currentCharObj = CHARACTERS.find(c => c.id === state.equippedChar) || CHARACTERS[0];
+        shopPreview.innerHTML = getUnicornSVG(1).replace('width="96" height="112"', 'width="112" height="130"');
+        shopPreviewName.textContent = currentCharObj.name;
+
+        tabChars.className = `btn-press py-1.5 rounded-xl font-bold text-xs ${state.shopTab === 'chars' ? 'bg-purple-600 text-white' : 'bg-indigo-100 text-indigo-800'}`;
+        tabAcc.className = `btn-press py-1.5 rounded-xl font-bold text-xs ${state.shopTab === 'acc' ? 'bg-purple-600 text-white' : 'bg-indigo-100 text-indigo-800'}`;
+
+        const items = [...(state.shopTab === 'chars' ? CHARACTERS : ACCESSORIES)].sort((a, b) => a.price - b.price);
+        const unlocked = state.shopTab === 'chars' ? state.unlockedChars : state.unlockedAcc;
+
+        shopItems.innerHTML = '';
+        items.forEach(item => {
+          const isUnlocked = unlocked.has(item.id);
+          const isEquipped = state.shopTab === 'chars'
+            ? state.equippedChar === item.id
+            : state.equippedAcc.has(item.id);
+          const canBuy = state.totalCoins >= item.price;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `btn-press flex flex-col items-center p-2 rounded-2xl border-2 text-center ${
+            isEquipped
+              ? 'bg-emerald-50 border-emerald-500 shadow-sm'
+              : isUnlocked
+                ? 'bg-indigo-50 border-indigo-200'
+                : 'bg-white border-amber-200'
+          }`;
+
+          let statusText = '';
+          if (isEquipped) statusText = `<span class="text-[10px] font-bold text-emerald-700">✓ ${state.gender === 'boy' ? 'Equipado' : 'Equipada'}</span>`;
+          else if (isUnlocked) statusText = '<span class="text-[10px] font-bold text-indigo-600">Equipar</span>';
+          else statusText = `<span class="text-[10px] font-bold ${canBuy ? 'text-amber-600' : 'text-rose-500'}">🪙 ${item.price}</span>`;
+
+          card.innerHTML = `
+            <div class="text-2xl leading-none mb-1">${item.emoji}</div>
+            <div class="text-xs font-bold text-indigo-900 leading-tight">${item.name}</div>
+            <div class="text-[9px] font-semibold text-purple-600 leading-tight">${item.perk || ''}</div>
+            <div class="mt-0.5">${statusText}</div>
+          `;
+
+          card.addEventListener('click', () => {
+            if (isUnlocked) {
+              if (state.shopTab === 'chars') {
+                state.equippedChar = item.id;
+                safeSet(STORAGE_EQUIP_CHAR, item.id);
+                saveCurrentProfile();
+              } else {
+                if (state.equippedAcc.has(item.id)) {
+                  state.equippedAcc.delete(item.id);
+                } else {
+                  const nonMusicCount = Array.from(state.equippedAcc).filter(id => id !== 'speaker').length;
+                  if (item.id !== 'speaker' && nonMusicCount >= 4) {
+                    sfxWrong();
+                    shopPreviewName.textContent = '¡Máximo 4 complementos! Quita uno primero';
+                    setTimeout(() => {
+                      const cObj = CHARACTERS.find(c => c.id === state.equippedChar) || CHARACTERS[0];
+                      shopPreviewName.textContent = cObj.name;
+                    }, 1800);
+                    return;
+                  }
+                  state.equippedAcc.add(item.id);
+                }
+                safeSet(STORAGE_EQUIP_ACC_LIST, Array.from(state.equippedAcc));
+                saveCurrentProfile();
+              }
+              sfxCorrect();
+              renderShop();
+            } else if (canBuy) {
+              state.totalCoins -= item.price;
+              unlocked.add(item.id);
+              safeSet(STORAGE_COINS, state.totalCoins);
+        saveCurrentProfile();
+              if (state.shopTab === 'chars') {
+                state.equippedChar = item.id;
+                safeSet(STORAGE_UNLOCKED_CHARS, Array.from(unlocked));
+                safeSet(STORAGE_EQUIP_CHAR, item.id);
+                saveCurrentProfile();
+              } else {
+                const nonMusicCount = Array.from(state.equippedAcc).filter(id => id !== 'speaker').length;
+                if (item.id === 'speaker' || nonMusicCount < 4) {
+                  state.equippedAcc.add(item.id);
+                }
+                safeSet(STORAGE_UNLOCKED_ACC, Array.from(unlocked));
+                safeSet(STORAGE_EQUIP_ACC_LIST, Array.from(state.equippedAcc));
+                saveCurrentProfile();
+              }
+              sfxLevelUp();
+              updateCoinDisplays();
+              renderShop();
+            } else {
+              sfxWrong();
+            }
+          });
+          shopItems.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-open-shop').addEventListener('click', openShop);
+      document.getElementById('btn-shop-from-go').addEventListener('click', () => {
+        modalGameover.classList.add('hidden');
+        goHome();
+        openShop();
+      });
+      document.getElementById('btn-close-shop').addEventListener('click', closeShop);
+      tabChars.addEventListener('click', () => { state.shopTab = 'chars'; renderShop(); });
+      tabAcc.addEventListener('click', () => { state.shopTab = 'acc'; renderShop(); });
+
+      // ---------- Efectos visuales ----------
+      function triggerFanBoost() {
+        fanBlades.classList.add('fan-spinning');
+        clearTimeout(state.fanTimer);
+        state.fanTimer = setTimeout(() => fanBlades.classList.remove('fan-spinning'), 1100);
+
+        for (let i = 0; i < 6; i++) {
+          const s = document.createElement('div');
+          s.className = 'wind-streak';
+          s.style.left = `calc(50% + ${(Math.random() - 0.5) * 60}px)`;
+          s.style.bottom = '46px';
+          windContainer.appendChild(s);
+          setTimeout(() => s.remove(), 600);
+        }
+      }
+
+      function spawnConfetti() {
+        const colors = ['#f43f5e', '#facc15', '#38bdf8', '#a855f7', '#4ade80'];
+        for (let i = 0; i < 24; i++) {
+          const c = document.createElement('div');
+          c.className = 'confetti-piece';
+          c.style.left = `${Math.random() * 100}%`;
+          c.style.top = '0px';
+          c.style.background = colors[i % colors.length];
+          c.style.animationDelay = `${Math.random() * 0.4}s`;
+          confettiContainer.appendChild(c);
+          setTimeout(() => c.remove(), 2200);
+        }
+      }
+
+      function showBanner(text) {
+        floatingBannerText.textContent = text;
+        floatingBanner.classList.remove('hidden');
+        setTimeout(() => floatingBanner.classList.add('hidden'), 1800);
+      }
+
+      const LEVEL_BACKGROUNDS = [
+        'linear-gradient(180deg, #38bdf8 0%, #7dd3fc 42%, #e0f2fe 78%, #fef3c7 100%)', // Nv 1: Cielo de día
+        'linear-gradient(180deg, #fb923c 0%, #fdba74 40%, #fed7aa 75%, #fef08a 100%)', // Nv 2: Atardecer dorado
+        'linear-gradient(180deg, #c084fc 0%, #e879f9 40%, #fbcfe8 78%, #fef9c3 100%)', // Nv 3: Algodón de azúcar
+        'linear-gradient(180deg, #312e81 0%, #4f46e5 42%, #818cf8 78%, #e0e7ff 100%)', // Nv 4: Noche estrellada
+        'linear-gradient(180deg, #0f766e 0%, #2dd4bf 42%, #99f6e4 78%, #fef9c3 100%)', // Nv 5: Aurora tropical
+        'linear-gradient(180deg, #7e22ce 0%, #ec4899 42%, #f472b6 75%, #fde047 100%)'  // Nv 6+: Arcoíris cósmico
+      ];
+      const CACTUS_THEMES = [
+        // Nv 1: Cactus clásicos verdes
+        { left: [['text-3xl', ''], ['text-2xl', 'mb-1'], ['text-4xl', '-mb-1'], ['text-2xl', ''], ['text-3xl', '-mb-0.5']],
+          right: [['text-3xl', '-mb-0.5'], ['text-2xl', 'mb-1'], ['text-4xl', '-mb-1'], ['text-2xl', ''], ['text-3xl', '']],
+          filter: 'none' },
+        // Nv 2: Cactus dorados de atardecer
+        { left: [['text-4xl', '-mb-1'], ['text-2xl', ''], ['text-3xl', 'mb-0.5'], ['text-4xl', '-mb-1'], ['text-2xl', '']],
+          right: [['text-2xl', ''], ['text-4xl', '-mb-1'], ['text-3xl', 'mb-0.5'], ['text-2xl', ''], ['text-4xl', '-mb-1']],
+          filter: 'hue-rotate(-25deg) saturate(1.25)' },
+        // Nv 3: Cactus turquesa / menta
+        { left: [['text-2xl', 'mb-0.5'], ['text-4xl', '-mb-1'], ['text-2xl', ''], ['text-3xl', '-mb-0.5'], ['text-4xl', '-mb-1']],
+          right: [['text-4xl', '-mb-1'], ['text-3xl', '-mb-0.5'], ['text-2xl', ''], ['text-4xl', '-mb-1'], ['text-2xl', 'mb-0.5']],
+          filter: 'hue-rotate(45deg) saturate(1.2)' },
+        // Nv 4: Cactus nocturnos azulados
+        { left: [['text-3xl', '-mb-0.5'], ['text-3xl', ''], ['text-4xl', '-mb-1'], ['text-3xl', ''], ['text-2xl', 'mb-1']],
+          right: [['text-2xl', 'mb-1'], ['text-3xl', ''], ['text-4xl', '-mb-1'], ['text-3xl', ''], ['text-3xl', '-mb-0.5']],
+          filter: 'hue-rotate(85deg) brightness(0.95) saturate(1.25)' },
+        // Nv 5: Cactus violeta cósmico
+        { left: [['text-4xl', '-mb-1'], ['text-3xl', 'mb-0.5'], ['text-2xl', ''], ['text-4xl', '-mb-1'], ['text-3xl', '']],
+          right: [['text-3xl', ''], ['text-4xl', '-mb-1'], ['text-2xl', ''], ['text-3xl', 'mb-0.5'], ['text-4xl', '-mb-1']],
+          filter: 'hue-rotate(175deg) saturate(1.2)' },
+        // Nv 6+: Cactus neón arcoíris
+        { left: [['text-3xl', ''], ['text-4xl', '-mb-1'], ['text-3xl', 'mb-0.5'], ['text-2xl', ''], ['text-4xl', '-mb-1']],
+          right: [['text-4xl', '-mb-1'], ['text-2xl', ''], ['text-3xl', 'mb-0.5'], ['text-4xl', '-mb-1'], ['text-3xl', '']],
+          filter: 'hue-rotate(250deg) saturate(1.45) brightness(1.05)' }
+      ];
+      function renderCacti(level) {
+        const leftEl = document.getElementById('cactus-left');
+        const rightEl = document.getElementById('cactus-right');
+        if (!leftEl || !rightEl) return;
+        const theme = CACTUS_THEMES[(Math.max(1, level) - 1) % CACTUS_THEMES.length];
+        leftEl.innerHTML = theme.left.map(([sz, extra]) => `<span class="${sz} leading-none drop-shadow ${extra}" style="filter:${theme.filter}">🌵</span>`).join('');
+        rightEl.innerHTML = theme.right.map(([sz, extra]) => `<span class="${sz} leading-none drop-shadow ${extra}" style="filter:${theme.filter}">🌵</span>`).join('');
+      }
+      function applyLevelBackground(level) {
+        const appEl = document.getElementById('app');
+        if (appEl) {
+          appEl.style.background = LEVEL_BACKGROUNDS[(level - 1) % LEVEL_BACKGROUNDS.length];
+        }
+        renderCacti(level);
+      }
+      function updateHUD() {
+        hudLives.textContent = '❤️'.repeat(Math.max(0, state.lives));
+        hudScore.textContent = state.score;
+        hudCrowns.textContent = state.crowns;
+        hudLevel.textContent = state.level;
+        hudStreak.textContent = state.streak;
+        const _hs = getHeroStages(); const stage = _hs[Math.min(state.level - 1, _hs.length - 1)];
+        heroName.textContent = stage.name;
+        unicornSway.innerHTML = getUnicornSVG(state.level);
+        applyLevelBackground(state.level);
+        if (typeof syncMusic === 'function') syncMusic();
+      }
+
+      // ---------- Respuestas ----------
+      function submitAnswer(val) {
+        if (!state.running || !state.currentQ) return;
+        const isCorrect = val === state.currentQ.answer;
+
+        if (isCorrect) {
+          sfxCorrect();
+          state.streak++;
+          const _pk = getPerks();
+          const bonus = 10 + Math.max(0, (state.currentQ.numOpts - 4) * 2) + _pk.scoreBonus;
+          state.score += Math.max(1, Math.round((bonus + Math.min(state.streak, 10)) * (SPEED_COIN_MULT[state.speedKey] || 1)));
+          // Subida progresiva con el ventilador
+          const boost = 12 * _pk.boostMult;
+          state.boostRemaining += boost;
+          triggerFanBoost();
+          updateHUD();
+          checkBossTrigger();
+          if (!state.bossActive) nextQuestion();
+        } else {
+          if (state.currentQ) {
+            if (state.currentQ.a && state.currentQ.b) {
+              state.missedQuestions.push({ a: state.currentQ.a, b: state.currentQ.b });
+            }
+            state.allMistakes.push({
+              q: state.currentQ.text,
+              given: val,
+              correct: state.currentQ.answer
+            });
+          }
+          sfxWrong();
+          state.streak = 0;
+          const penalty = Math.min(state.score, 5);
+          state.score -= penalty;
+          if (penalty > 0) showBanner(`-${penalty} 🪙 ¡Fallo!`);
+          state.unicornY = Math.min(81, state.unicornY + 3.5);
+          questionCard.classList.remove('shake-card');
+          void questionCard.offsetWidth;
+          questionCard.classList.add('shake-card');
+          updateHUD();
+        }
+      }
+
+
+      // ---------- Fase de "El Monstruo" (cada 500 puntos) ----------
+      const BOSSES = [
+        { name: 'Slime Matemático', emoji: '👾', hp: 3, time: 12, minA: 2, maxA: 9, minB: 2, maxB: 9 },
+        { name: 'Pulpo Multiplica', emoji: '🐙', hp: 4, time: 10, minA: 4, maxA: 10, minB: 3, maxB: 10 },
+        { name: 'Dino Calculador',  emoji: '🦖', hp: 5, time: 9,  minA: 6, maxA: 12, minB: 4, maxB: 10 },
+        { name: 'Dragón del Caos',  emoji: '🐉', hp: 6, time: 8,  minA: 6, maxA: 12, minB: 6, maxB: 12 },
+        { name: 'Rey Monstruo',     emoji: '👹', hp: 7, time: 7,  minA: 7, maxA: 15, minB: 6, maxB: 12 }
+      ];
+
+      const modalBoss = document.getElementById('modal-boss');
+      const bossNameEl = document.getElementById('boss-name');
+      const bossAvatarEl = document.getElementById('boss-avatar');
+      const bossHpBarEl = document.getElementById('boss-hp-bar');
+      const bossHpTextEl = document.getElementById('boss-hp-text');
+      const bossPlayerLivesEl = document.getElementById('boss-player-lives');
+      const bossTimerBarEl = document.getElementById('boss-timer-bar');
+      const bossTimerTextEl = document.getElementById('boss-timer-text');
+      const bossQuestionEl = document.getElementById('boss-question');
+      const bossInputEl = document.getElementById('boss-input');
+      const bossFeedbackEl = document.getElementById('boss-feedback');
+
+      function checkBossTrigger() {
+        if (!state.running || state.bossActive) return;
+        if (state.score >= state.nextBossScore) {
+          startBossPhase();
+        }
+      }
+
+      function startBossPhase() {
+        state.bossActive = true;
+        state.bossCount++;
+        state.nextBossScore += 500;
+        stopDistractions();
+        cancelAnimationFrame(state.rafId);
+
+        const idx = Math.min(state.bossCount - 1, BOSSES.length - 1);
+        const boss = BOSSES[idx];
+        state.bossMaxHp = boss.hp + Math.max(0, state.bossCount - BOSSES.length);
+        state.bossHp = state.bossMaxHp;
+        state.bossTimeMax = Math.max(5, boss.time - Math.max(0, state.bossCount - BOSSES.length)) + getPerks().bossTimeBonus;
+
+        bossNameEl.textContent = `${boss.name} (Nv.${state.bossCount})`;
+        bossAvatarEl.textContent = boss.emoji;
+        bossFeedbackEl.textContent = '¡Derrota al monstruo usando el teclado!';
+        updateBossHUD();
+        if (typeof syncMusic === 'function') syncMusic();
+        modalBoss.classList.remove('hidden');
+        sfxWrong();
+        nextBossQuestion();
+        // Teclado del dispositivo desactivado
+      }
+
+      function updateBossHUD() {
+        const pct = Math.max(0, (state.bossHp / state.bossMaxHp) * 100);
+        bossHpBarEl.style.width = `${pct}%`;
+        bossHpTextEl.textContent = `${state.bossHp}/${state.bossMaxHp}`;
+        bossPlayerLivesEl.textContent = '❤️'.repeat(Math.max(0, state.lives));
+      }
+
+      function nextBossQuestion() {
+        const idx = Math.min(state.bossCount - 1, BOSSES.length - 1);
+        const boss = BOSSES[idx];
+        let a, b;
+        if (state.missedQuestions.length > 0) {
+          const m = state.missedQuestions.shift();
+          a = m.a;
+          b = m.b;
+        } else if (state.mode === 'normal') {
+          const pool = Array.from(state.selectedTables);
+          a = pool[randInt(0, pool.length - 1)];
+          b = randInt(1, 10);
+        } else {
+          a = randInt(boss.minA, boss.maxA);
+          b = randInt(boss.minB, boss.maxB);
+        }
+        state.bossLocked = false;
+        state.bossAnswer = Number(a) * Number(b);
+        bossQuestionEl.textContent = `${a} × ${b} = ?`;
+        bossInputEl.value = '';
+        
+        clearInterval(state.bossTimerId);
+        state.bossTimeLeft = state.bossTimeMax;
+        bossTimerTextEl.textContent = state.bossTimeLeft;
+        bossTimerBarEl.style.width = '100%';
+
+        state.bossTimerId = setInterval(() => {
+          if (!state.bossActive) {
+            clearInterval(state.bossTimerId);
+            return;
+          }
+          state.bossTimeLeft = Math.max(0, +(state.bossTimeLeft - 0.1).toFixed(1));
+          bossTimerTextEl.textContent = Math.ceil(state.bossTimeLeft);
+          bossTimerBarEl.style.width = `${(state.bossTimeLeft / state.bossTimeMax) * 100}%`;
+          if (state.bossTimeLeft <= 0) {
+            clearInterval(state.bossTimerId);
+            handleBossMiss('¡Se acabó el tiempo! -1 ❤️');
+          }
+        }, 100);
+      }
+
+      function handleBossMiss(msg) {
+        if (!state.bossActive) return;
+        clearInterval(state.bossTimerId);
+        sfxWrong();
+        state.allMistakes.push({
+          q: bossQuestionEl.textContent,
+          given: bossInputEl.value.trim() || 'tiempo',
+          correct: state.bossAnswer
+        });
+        state.lives--;
+        bossFeedbackEl.textContent = msg;
+        bossAvatarEl.style.transform = 'scale(1.25)';
+        setTimeout(() => { bossAvatarEl.style.transform = 'scale(1)'; }, 200);
+        updateBossHUD();
+        updateHUD();
+        if (state.lives <= 0) {
+          endGame();
+        } else {
+          setTimeout(() => {
+            if (state.bossActive) nextBossQuestion();
+          }, 500);
+        }
+      }
+
+      function submitBossAnswer() {
+        if (!state.bossActive || state.bossLocked) return;
+        const raw = bossInputEl.value.trim();
+        if (!raw) return;
+        const val = Number(raw);
+        if (!Number.isFinite(val)) return;
+
+        state.bossLocked = true;
+        clearInterval(state.bossTimerId);
+        if (val === Number(state.bossAnswer)) {
+          sfxCorrect();
+          state.bossHp--;
+          bossFeedbackEl.textContent = '¡Golpe directo! 💥';
+          bossAvatarEl.style.transform = 'scale(0.8) rotate(-12deg)';
+          setTimeout(() => { bossAvatarEl.style.transform = 'scale(1) rotate(0deg)'; }, 180);
+          updateBossHUD();
+
+          if (state.bossHp <= 0) {
+            // ¡Monstruo derrotado!
+            state.bossActive = false;
+            modalBoss.classList.add('hidden');
+            const bossReward = Math.round(150 * (SPEED_COIN_MULT[state.speedKey] || 1));
+            state.score += bossReward;
+            state.crowns++;
+            if (state.lives < state.maxLives) state.lives++;
+            if (state.bossCount === BOSSES.length && !state.extraMode) {
+              state.extraMode = true;
+              sfxGrandVictory();
+              spawnConfetti();
+              spawnConfetti();
+              const mv = document.getElementById('modal-victory');
+              document.getElementById('victory-player').textContent = `¡Enhorabuena, ${state.playerName}!`;
+              document.getElementById('victory-char').innerHTML = getUnicornSVG(state.level).replace('width="96" height="112"', 'width="120" height="140"');
+              mv.classList.remove('hidden');
+              updateHUD();
+            } else {
+              sfxLevelUp();
+              spawnConfetti();
+              triggerVictoryDance();
+              showBanner(`🎉 ¡Monstruo derrotado! +${bossReward} 🪙 +1 👑`);
+              updateHUD();
+              state.lastTime = 0;
+              startDistractions();
+              state.rafId = requestAnimationFrame(gameLoop);
+              nextQuestion();
+            }
+          } else {
+            setTimeout(() => {
+              if (state.bossActive) nextBossQuestion();
+            }, 320);
+          }
+        } else {
+          handleBossMiss(`¡Era ${state.bossAnswer}! -1 ❤️`);
+        }
+      }
+
+      document.getElementById('boss-submit-btn').addEventListener('click', submitBossAnswer);
+      bossInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitBossAnswer();
+        }
+      });
+      document.getElementById('boss-keypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-key]');
+        if (!btn) return;
+        const k = btn.dataset.key;
+        if (k === 'del') {
+          bossInputEl.value = bossInputEl.value.slice(0, -1);
+        } else if (k === 'ok') {
+          submitBossAnswer();
+        } else if (!state.bossLocked && bossInputEl.value.length < 4) {
+          bossInputEl.value += k;
+        }
+              });
+
+      // ---------- Bucle de juego ----------
+      function gameLoop(ts) {
+        if (!state.running) return;
+        if (!state.lastTime) state.lastTime = ts;
+        const dt = Math.min((ts - state.lastTime) / 1000, 0.1);
+        state.lastTime = ts;
+
+        const baseSpeed = SPEED_MAP[state.speedKey] * (state.mode === 'hard' ? 1.18 : 1) * (state.speedEffectMult || 1) * getPerks().fallMult;
+        const levelMult = 1 + (state.level - 1) * 0.18;
+
+        if (state.boostRemaining > 0) {
+          // Sube suavemente mientras el ventilador sopla (tarda más en subir)
+          const liftSpeed = 14; // % por segundo
+          const step = Math.min(state.boostRemaining, liftSpeed * dt);
+          state.unicornY = Math.max(2, state.unicornY - step);
+          state.boostRemaining -= step;
+        } else {
+          state.unicornY += baseSpeed * levelMult * dt;
+        }
+
+        unicornWrap.style.top = `${state.unicornY}%`;
+        checkItemCollisions();
+
+        // ¿Alcanzó la Meta Nube Dorada?
+        if (state.unicornY <= 8) {
+          state.boostRemaining = 0;
+          state.crowns++;
+          state.level++;
+          state.score += Math.round(50 * (SPEED_COIN_MULT[state.speedKey] || 1));
+          if (state.lives < state.maxLives) {
+            state.lives++;
+          }
+          state.unicornY = 38;
+          sfxLevelUp();
+          spawnConfetti();
+          triggerVictoryDance();
+          const _hs2 = getHeroStages(); const nextStage = _hs2[Math.min(state.level - 1, _hs2.length - 1)];
+          showBanner(`❤️+1 👑 ¡Nivel ${state.level}! ${nextStage.name}`);
+          updateHUD();
+        }
+
+        // Aviso de peligro cerca de cactus
+        if (state.unicornY > 64) dangerFlash.classList.remove('hidden');
+        else dangerFlash.classList.add('hidden');
+
+        // Colisión con el suelo de cactus
+        if (state.unicornY >= 81) {
+          state.lives--;
+          state.boostRemaining = 0;
+          if (state.lives <= 0) {
+            updateHUD();
+            endGame();
+            return;
+          } else {
+            sfxWrong();
+            state.streak = 0;
+            state.unicornY = 30;
+            showBanner(`🌵 ¡Cuidado! Te quedan ${state.lives} ${state.lives === 1 ? 'vida' : 'vidas'}`);
+            updateHUD();
+          }
+        }
+        state.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function startGame() {
+        ensureAudio();
+        const name = inputName.value.trim() || 'Unicornio';
+        loadProfile(name);
+
+        state.score = 0;
+        const _pk = getPerks();
+        state.maxLives = 5 + _pk.extraMaxLives;
+        state.lives = Math.min(state.maxLives, 3 + _pk.extraLives);
+        state.extraMode = false;
+        state.boostRemaining = 0;
+        state.crowns = 0;
+        state.level = 1;
+        state.streak = 0;
+        state.questionCount = 0;
+        state.lastQuestionText = '';
+        state.missedQuestions = [];
+        state.allMistakes = [];
+        state.unicornY = 36;
+        state.lastTime = 0;
+        state.running = true;
+        state.nextBossScore = 500;
+        state.bossCount = 0;
+        state.bossActive = false;
+        clearInterval(state.bossTimerId);
+        const mb = document.getElementById('modal-boss');
+        if (mb) mb.classList.add('hidden');
+
+        modalGameover.classList.add('hidden');
+        screenHome.classList.add('hidden');
+        screenGame.classList.remove('hidden');
+
+        updateHUD();
+        nextQuestion();
+        startDistractions();
+        cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function endGame() {
+        state.running = false;
+        stopDistractions();
+        stopMusic();
+        state.bossActive = false;
+        clearInterval(state.bossTimerId);
+        document.getElementById('modal-boss').classList.add('hidden');
+        cancelAnimationFrame(state.rafId);
+        sfxLose();
+        state.totalCoins += state.score;
+        safeSet(STORAGE_COINS, state.totalCoins);
+        saveCurrentProfile();
+        updateCoinDisplays();
+
+        const records = safeGet(STORAGE_RECORDS, []);
+        const newEntry = {
+          name: state.playerName,
+          score: state.score,
+          crowns: state.crowns,
+          level: state.level,
+          mode: state.mode
+        };
+        records.push(newEntry);
+        records.sort((a, b) => (b.score - a.score) || ((b.crowns || 0) - (a.crowns || 0)));
+        const top5 = records.slice(0, 5);
+        safeSet(STORAGE_RECORDS, top5);
+
+        const madeTop = top5.includes(newEntry) && state.score > 0;
+        const _hs = getHeroStages(); const stage = _hs[Math.min(state.level - 1, _hs.length - 1)];
+        goUnicornBig.innerHTML = getUnicornSVG(state.level).replace('width="96" height="112"', 'width="154" height="180"');
+        goHeroStage.textContent = stage.name;
+        goPlayer.textContent = `${state.playerName} · ${state.mode === 'hard' ? 'Modo Difícil' : 'Modo Normal'}`;
+        goScore.textContent = state.score;
+        goCrowns.textContent = state.crowns;
+        goLevel.textContent = state.level;
+        goRecordMsg.classList.toggle('hidden', !madeTop);
+        const errBox = document.getElementById('go-errors-box');
+        const errList = document.getElementById('go-errors-list');
+        const errCount = document.getElementById('go-errors-count');
+        if (state.allMistakes && state.allMistakes.length > 0) {
+          errCount.textContent = state.allMistakes.length;
+          errList.innerHTML = state.allMistakes.map(m =>
+            `<li>• <b>${escapeHtml(m.q)}</b> → pusiste <span class="line-through text-rose-600">${escapeHtml(String(m.given))}</span>, era <b class="text-emerald-700">${escapeHtml(String(m.correct))}</b></li>`
+          ).join('');
+          errBox.classList.remove('hidden');
+        } else {
+          errBox.classList.add('hidden');
+          errList.innerHTML = '';
+        }
+        modalGameover.classList.remove('hidden');
+      }
+
+      function goHome() {
+        state.running = false;
+        stopDistractions();
+        stopMusic();
+        state.bossActive = false;
+        clearInterval(state.bossTimerId);
+        document.getElementById('modal-boss').classList.add('hidden');
+        cancelAnimationFrame(state.rafId);
+        modalGameover.classList.add('hidden');
+        screenGame.classList.add('hidden');
+        screenHome.classList.remove('hidden');
+        applyLevelBackground(1);
+        renderRecords();
+        renderProfilesBar();
+      }
+
+      document.getElementById('btn-start-extra').addEventListener('click', () => {
+        document.getElementById('modal-victory').classList.add('hidden');
+        state.level++;
+        state.unicornY = 36;
+        sfxLevelUp();
+        triggerVictoryDance();
+        showBanner('🚀 ¡Nivel Extra: ÷ y ×!');
+        updateHUD();
+        state.lastTime = 0;
+        startDistractions();
+        state.rafId = requestAnimationFrame(gameLoop);
+        nextQuestion();
+      });
+
+
+
+            function deleteProfile(key, displayName) {
+        const ok = window.confirm(`¿Seguro que quieres borrar el perfil "${displayName}" y perder sus monedas y personajes?`);
+        if (!ok) return;
+        const profiles = loadAllProfiles();
+        delete profiles[key];
+        safeSet(STORAGE_PROFILES, profiles);
+
+        const remainingKeys = Object.keys(profiles);
+        if (normalizeProfileKey(state.playerName) === key) {
+          if (remainingKeys.length > 0) {
+            const nextProfile = profiles[remainingKeys[0]];
+            inputName.value = nextProfile.name;
+            loadProfile(nextProfile.name);
+          } else {
+            inputName.value = 'Unicornio';
+            loadProfile('Unicornio');
+          }
+        }
+        renderProfilesBar();
+      }
+
+      function renderProfilesBar() {
+        const bar = document.getElementById('profiles-bar');
+        if (!bar) return;
+        const profiles = loadAllProfiles();
+        const keys = Object.keys(profiles);
+        bar.innerHTML = '';
+        if (!keys.length) return;
+        keys.forEach(k => {
+          const p = profiles[k];
+          const isCurrent = normalizeProfileKey(state.playerName) === k;
+
+          const wrap = document.createElement('div');
+          wrap.className = `inline-flex items-center rounded-full border overflow-hidden ${
+            isCurrent
+              ? 'bg-purple-600 text-white border-purple-700 shadow-sm'
+              : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          }`;
+
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'btn-press text-[11px] font-bold pl-2.5 pr-1.5 py-0.5';
+          chip.textContent = `${p.name} · 🪙${p.coins || 0}`;
+          chip.addEventListener('click', () => {
+            inputName.value = p.name;
+            loadProfile(p.name);
+            renderProfilesBar();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = `Borrar perfil ${p.name}`;
+          delBtn.className = `btn-press text-[11px] font-bold pr-2 pl-1 py-0.5 border-l ${
+            isCurrent
+              ? 'border-purple-400/60 hover:bg-rose-500 text-purple-100 hover:text-white'
+              : 'border-indigo-200 hover:bg-rose-100 text-rose-500'
+          }`;
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteProfile(k, p.name);
+          });
+
+          wrap.appendChild(chip);
+          wrap.appendChild(delBtn);
+          bar.appendChild(wrap);
+        });
+      }
+
+      inputName.addEventListener('change', () => {
+        if (inputName.value.trim()) {
+          loadProfile(inputName.value.trim());
+          renderProfilesBar();
+        }
+      });
+
+      // Inicialización
+      renderTables();
+      renderMode();
+      renderSpeed();
+      renderRecords();
+      updateSoundIcons();
+      loadProfile(state.playerName || 'Unicornio');
+      renderProfilesBar();
+    });
+  </script>
+</body>
+</html>
